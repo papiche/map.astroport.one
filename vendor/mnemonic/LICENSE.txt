@@ -1,0 +1,3 @@
+@scure/bip39 1.5.4 et @noble/hashes 1.7.1, Paul Miller, licence MIT.
+https://github.com/paulmillr/scure-bip39  https://github.com/paulmillr/noble-hashes
+Fichier assemblé avec esbuild : listes de mots (en, fr, es, it, pt, cs), blake2b, sha512, pbkdf2.

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="origin" />
+  <title>UPlanet ẐEN démarre · Carte Ğ1 et CoeurBox Astroport.ONE</title>
+  <meta name="description" content="UPlanet ẐEN démarre : possédons et utilisons en commun. La carte des membres de la monnaie libre Ğ1 et des CoeurBox Astroport.ONE. Embarquez dans le collectif Ğ1FabLab." />
+  <link rel="canonical" href="https://map.astroport.one/" />
+  <meta name="theme-color" content="#0b1615" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="UPlanet ẐEN" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:url" content="https://map.astroport.one/" />
+  <meta property="og:title" content="UPlanet ẐEN démarre : possédons et utilisons en commun" />
+  <meta property="og:description" content="La carte des membres de la monnaie libre Ğ1 et des CoeurBox Astroport.ONE. Économie Ẑen (opex) et ẐEN (capex), logiciel libre AGPL. Embarquez." />
+  <meta property="og:image" content="https://map.astroport.one/assets/share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="UPlanet ẐEN démarre : possédons et utilisons en commun" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="UPlanet ẐEN démarre : possédons et utilisons en commun" />
+  <meta name="twitter:description" content="La carte des membres de la monnaie libre Ğ1 et des CoeurBox Astroport.ONE. Embarquez." />
+  <meta name="twitter:image" content="https://map.astroport.one/assets/share.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%232dd4bf%22/></svg>" />
+
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="./vendor/leaflet.markercluster/MarkerCluster.css" />
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <button id="sidebar-toggle" type="button" aria-label="Rechercher et filtrer" aria-expanded="false" aria-controls="sidebar">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zm5.5-2 5 5"/></svg>
+      <span>Chercher</span>
+    </button>
+
+    <aside id="sidebar">
+      <header class="sidebar-head">
+        <div class="brand-row">
+          <h1>Carte UPlanet ẐEN</h1>
+          <span class="brand-actions">
+            <button type="button" id="welcome-open" class="pill-btn" aria-label="Présentation d'UPlanet ẐEN">Le projet</button>
+            <button type="button" id="sidebar-close" class="icon-btn" aria-label="Fermer la recherche">×</button>
+          </span>
+        </div>
+        <p class="subtitle" id="subtitle">Membres Ğ1, géolocalisés</p>
+
+        <div class="mode-switch" role="tablist" aria-label="Contenu de la carte" data-mode="people">
+          <span class="mode-thumb" aria-hidden="true"></span>
+          <button type="button" role="tab" id="mode-people" class="mode-tab is-active" aria-selected="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg>
+            <span>Membres Ğ1</span>
+          </button>
+          <button type="button" role="tab" id="mode-stations" class="mode-tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <span>♥BOX Astroport.ONE</span>
+          </button>
+        </div>
+
+        <div id="people-controls">
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Chercher un nom, une ville, un mot-clé…" autocomplete="off" />
+        </div>
+
+        <label class="geo-toggle" id="semantic-toggle" title="Trouve aussi les profils qui ne contiennent pas vos mots. Calcul 100 % sur votre appareil.">
+          <input type="checkbox" id="semantic-on" />
+          <span id="semantic-label">Recherche par le sens (IA locale)</span>
+        </label>
+        <label class="geo-toggle" id="member-toggle" title="Chargement du statut de membre…">
+          <input type="checkbox" id="member-only" disabled />
+          <span id="member-label">Membres Duniter v2 actuels uniquement</span>
+        </label>
+
+        <details class="more-filters" id="more-filters">
+          <summary>Plus de filtres <span id="filters-badge" class="contact-count"></span></summary>
+        <label class="geo-toggle">
+          <input type="checkbox" id="geo-only" checked />
+          Uniquement les résultats géolocalisés
+        </label>
+
+        <div class="contact-filters" id="contact-filters">
+          <span class="contact-filters-label">Joignable par</span>
+          <div id="contact-filters-list"></div>
+        </div>
+
+        </details>
+
+        <p id="stats" class="stats"></p>
+        </div>
+      </header>
+
+      <div id="results" class="results"></div>
+
+      <div id="stations-panel" class="stations-panel" hidden>
+        <p class="stations-intro">CONSTELLATION : </p>
+        <div class="server-list" role="radiogroup" aria-label="Serveur d'exploration">
+          <label class="server" id="server-origin">
+            <input type="radio" name="server" value="origin" />
+            <span class="server-main"><b>ORIGIN</b><em>bac à sable ouvert</em></span>
+            <span class="server-state" id="server-state-origin">…</span>
+          </label>
+          <label class="server" id="server-zen">
+            <input type="radio" name="server" value="zen" />
+            <span class="server-main"><b>astroport.one</b><em>UPlanet ẐEN[0]</em></span>
+            <span class="server-state" id="server-state-zen">…</span>
+          </label>
+        </div>
+
+        <label class="geo-toggle" id="layer-zencard-toggle" title="Titulaires d'une ZEN Card (ẐEN CAPEX), positions publiées par les stations à 0,01° près">
+          <input type="checkbox" id="layer-zencard" checked />
+          <span>Afficher les ZEN Cards <span id="layer-zencard-count" class="contact-count"></span></span>
+        </label>
+
+        <div id="zen-lock" class="zen-lock" hidden>
+          <p class="zen-lock-title">Le serveur Ẑen n'est pas encore ouvert</p>
+          <p class="zen-count"><b id="oc-remaining">…</b><span id="oc-label">membres à embarquer pour l'ouvrir</span></p>
+          <div class="oc-bar" id="oc-bar" role="progressbar" aria-label="Progression du collectif" aria-valuemin="0" aria-valuemax="100"><i id="oc-fill"></i></div>
+          <p class="oc-detail" id="oc-detail"></p>
+          <a class="msg-btn msg-btn--primary" id="oc-cta" href="https://opencollective.com/monnaie-libre/contribute" target="_blank" rel="noopener noreferrer">Embarquer</a>
+        </div>
+
+        <div class="stations-bar">
+          <span id="stations-status" role="status"></span>
+          <button type="button" id="stations-near" class="msg-btn" title="Votre position reste dans votre navigateur : elle sert seulement à classer les stations">📍 Près de moi</button>
+          <button type="button" id="stations-refresh" class="msg-btn">⟳ Actualiser</button>
+        </div>
+        <div id="stations-list" class="stations-list"></div>
+        <p class="stations-note">Chaque CoeurBox se connecte à toutes les autres (N²) : le réseau est fractal. Sur UPlanet, le courriel n'est que le marqueur de la clé publique.</p>
+      </div>
+
+      <footer class="sidebar-foot">
+        <div class="foot-actions">
+          <button type="button" id="share-site" class="msg-btn">Partager</button>
+        </div>
+        <a href="./activites.html">UPlanet ẐEN : comprendre le projet</a>
+        <a href="https://astroport.one" target="_blank" rel="noopener noreferrer">Astroport.ONE : le logiciel des CoeurBox</a>
+        <p class="legal">Logiciel libre <a href="./LICENSE">AGPL-3.0</a>, un bien commun numérique · <a href="./README.md">Code source</a> · <button type="button" id="version" class="link-btn" hidden></button></p>
+      </footer>
+    </aside>
+
+    <aside class="landmark" aria-label="Rejoindre le collectif">
+    <a id="signet" href="https://opencollective.com/monnaie-libre?utm_source=map.astroport.one&utm_medium=cta&utm_campaign=uplanet-zen" target="_blank" rel="noopener noreferrer"
+       title="Rejoindre le collectif Ğ1FabLab sur Open Collective" aria-label="Rejoindre le collectif Ğ1FabLab sur Open Collective">
+      <svg viewBox="0 0 76 112" width="76" height="112" role="img" aria-hidden="true" focusable="false">
+        <path d="M0 0h76v112L38 90 0 112z" fill="#2dd4bf"/>
+        <path d="M0 0h76v7H0z" fill="#000" opacity=".16"/>
+        <circle cx="38" cy="29" r="13" fill="none" stroke="#06201c" stroke-width="2.2"/>
+        <text x="38" y="33.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#06201c">Ğ1</text>
+        <text x="38" y="57" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="800" letter-spacing=".4" fill="#06201c">REJOINDRE</text>
+        <text x="38" y="69.5" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="9" font-weight="700" fill="#06201c">LE COLLECTIF</text>
+        <text id="signet-count" x="38" y="84" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="#06201c"></text>
+      </svg>
+    </a>
+    </aside>
+
+    <aside id="map-hud" aria-label="Légende et frise chronologique">
+      <div class="hud-row">
+        <ul class="legend" id="legend-people" aria-label="Légende des marqueurs">
+          <li><i class="dot dot--member"></i>Membre actuel<span class="lg-more"> (Duniter v2)</span></li>
+          <li><i class="dot dot--g1"></i>Autre profil Ğ1</li>
+        </ul>
+        <ul class="legend" id="legend-stations" aria-label="Légende des stations" hidden>
+          <li><i class="dot dot--station"></i>Station en ligne</li>
+          <li><i class="dot dot--stationoff"></i>Station injoignable</li>
+          <li><i class="dot dot--stationmesh"></i>Maillage P2P seulement</li>
+          <li><i class="dot dot--zencard"></i>ZEN Card</li>
+        </ul>
+        <button id="play-toggle" type="button" class="play-btn" aria-pressed="false"
+                title="Rejoue l'histoire : les comptes s'allument à leur apparition et s'éteignent à leur sortie de la toile de confiance">
+          <span class="play-ico" aria-hidden="true">▶</span> <span id="play-label">Play</span>
+        </button>
+      </div>
+      <div id="timeline-bar" hidden>
+        <input id="timeline-range" type="range" aria-label="Date de la frise" />
+        <output id="timeline-date" for="timeline-range"></output>
+        <span id="timeline-count" aria-live="off"></span>
+        <select id="timeline-speed" aria-label="Vitesse de la frise">
+          <option value="3">Lent</option><option value="6" selected>Normal</option><option value="12">Rapide</option>
+        </select>
+        <button id="timeline-close" type="button" class="timeline-close" aria-label="Quitter la frise" title="Quitter la frise">✕</button>
+        <p class="timeline-note">Comptes ayant une identité Duniter. Avant le passage en v2 (7 mars 2026), les sorties n'ont pas de date : elles sont regroupées à cette date.</p>
+      </div>
+    </aside>
+
+    <aside id="welcome" class="welcome" aria-labelledby="welcome-title" hidden>
+      <button type="button" id="welcome-close" class="welcome-close" aria-label="Fermer la présentation et explorer la carte">×</button>
+      <p class="welcome-kicker">UPlanet ẐEN démarre</p>
+      <h2 id="welcome-title">Possédons et utilisons en commun</h2>
+      <p class="welcome-lead">Le réseau social et l'économie de la monnaie libre, hébergés chez leurs membres.</p>
+      <ul class="pillars">
+        <li><b>Ẑen · opex</b><span>ce que nous utilisons en commun</span></li>
+        <li><b>ẐEN · capex</b><span>ce que nous possédons en commun</span></li>
+        <li><b>AGPL-3.0</b><span>un bien commun numérique</span></li>
+      </ul>
+      <div class="welcome-goal" id="welcome-goal" hidden>
+        <p class="goal-line"><b id="welcome-remaining"></b><span id="welcome-goal-label"></span></p>
+        <div class="oc-bar" role="progressbar" aria-label="Progression du collectif" aria-valuemin="0" aria-valuemax="100" id="welcome-bar"><i id="welcome-fill"></i></div>
+      </div>
+      <div class="welcome-actions">
+        <a id="welcome-cta" class="btn-cta" href="https://opencollective.com/monnaie-libre/contribute?utm_source=map.astroport.one&utm_medium=cta&utm_campaign=uplanet-zen" target="_blank" rel="noopener noreferrer">Embarquer</a>
+        <a class="btn-ghost" href="./activites.html">Comprendre UPlanet ẐEN</a>
+      </div>
+      <p class="welcome-foot"><button type="button" id="welcome-share" class="link-btn">Partager</button> · <button type="button" id="welcome-explore" class="link-btn">Explorer la carte</button> · <a class="link-btn" href="https://astroport.one" target="_blank" rel="noopener noreferrer">Astroport.ONE</a></p>
+    </aside>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <main id="map"></main>
+
+    <aside id="detail-panel" aria-hidden="true" aria-label="Fiche détaillée" inert>
+      <button type="button" id="detail-close" aria-label="Fermer la fiche">×</button>
+      <div id="detail-content"></div>
+    </aside>
+
+    <div id="loading" role="status" aria-live="polite">
+      <div class="loading-coin" aria-hidden="true"><span>Ğ1</span></div>
+      <div class="loading-text">
+        <p id="loading-label">Chargement des membres…</p>
+        <div class="loading-track"><div id="loading-bar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="card-dialog">
+    <header class="msg-head"><h2>Écrire une carte postale</h2><button type="button" id="card-close" aria-label="Fermer">×</button></header>
+    <div id="card-body"></div>
+  </dialog>
+
+  <script src="./vendor/qrcode/qrcode.js"></script>
+  <script src="./vendor/nacl-fast.min.js"></script>
+  <script src="./vendor/scrypt.min.js"></script>
+  <script src="./vendor/leaflet/leaflet.js"></script>
+  <script src="./vendor/leaflet.markercluster/leaflet.markercluster.js"></script>
+  <script type="module" src="./js/app.js"></script>
+  <script type="module">import { showVersion } from './js/version.js'; showVersion(document.getElementById('version'));</script>
+</body>
+</html>

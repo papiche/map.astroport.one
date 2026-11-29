@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UPlanet ẐEN démarre : comprendre le projet et embarquer</title>
+  <meta name="description" content="UPlanet ẐEN démarre : possédons et utilisons en commun. Économie Ẑen (opex) et ẐEN (capex), logiciel libre AGPL, réseau de CoeurBox Astroport.ONE. Rejoignez le collectif Ğ1FabLab." />
+  <link rel="canonical" href="https://map.astroport.one/activites.html" />
+  <meta name="theme-color" content="#0b1615" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="UPlanet ẐEN" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:url" content="https://map.astroport.one/activites.html" />
+  <meta property="og:title" content="UPlanet ẐEN démarre : possédons et utilisons en commun" />
+  <meta property="og:description" content="Économie Ẑen (opex) et ẐEN (capex), logiciel libre AGPL, réseau de CoeurBox Astroport.ONE. Embarquez dans le collectif Ğ1FabLab." />
+  <meta property="og:image" content="https://map.astroport.one/assets/share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="UPlanet ẐEN démarre : possédons et utilisons en commun" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="UPlanet ẐEN démarre : possédons et utilisons en commun" />
+  <meta name="twitter:description" content="Économie Ẑen (opex) et ẐEN (capex), logiciel libre AGPL. Embarquez." />
+  <meta name="twitter:image" content="https://map.astroport.one/assets/share.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%232dd4bf%22/></svg>" />
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <style>
+    :root {
+      --bg: #0b1615; --panel: #10201e; --panel-2: #16302c; --border: rgba(255, 255, 255, 0.09);
+      --ink: #eee8da; --ink-dim: #9fb4af; --g1: #2dd4bf; --g1-dim: rgba(45, 212, 191, 0.14);
+      --warm: #f2a541; --warm-dim: rgba(242, 165, 65, 0.15);
+      --font-display: 'Space Grotesk', 'Inter', sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.6; }
+    a { color: var(--g1); }
+    .wrap { width: min(1040px, 100% - 32px); margin: 0 auto; }
+
+    /* En-tête */
+    .top { position: sticky; top: 0; z-index: 5; background: rgba(11, 22, 21, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; color: var(--ink); text-decoration: none; }
+    .brand .coin { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--g1); color: var(--g1); display: grid; place-items: center; font-size: 0.8rem; font-family: var(--font-mono); }
+    .top nav { display: flex; align-items: center; gap: 14px; font-size: 0.9rem; }
+    .top nav a:not(.btn) { color: var(--ink-dim); text-decoration: none; }
+    .top nav a:not(.btn):hover { color: var(--g1); }
+
+    .btn { display: inline-block; padding: 11px 20px; border-radius: 10px; border: 1px solid var(--border); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.95rem; cursor: pointer; background: transparent; font-family: inherit; }
+    .btn:hover { border-color: var(--ink-dim); }
+    .btn--primary { background: var(--g1); color: #06201c; border-color: var(--g1); }
+    .btn--primary:hover { filter: brightness(1.08); border-color: var(--g1); }
+    .btn--big { padding: 15px 28px; font-size: 1.05rem; }
+
+    /* Héros */
+    .hero { padding: 72px 0 56px; background: radial-gradient(900px 380px at 70% -10%, rgba(45, 212, 191, 0.16), transparent 70%); }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; background: var(--warm-dim); color: var(--warm); }
+    .kicker::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--warm); }
+    h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 5.5vw, 3.7rem); line-height: 1.08; margin: 18px 0 16px; letter-spacing: -0.02em; }
+    h1 em { font-style: normal; color: var(--g1); }
+    .lead { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--ink-dim); max-width: 46ch; margin: 0 0 28px; }
+    .lead strong { color: var(--ink); font-weight: 600; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .soon { margin-top: 16px; font-size: 0.9rem; color: var(--ink-dim); }
+    .soon .tag { font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 6px; background: var(--warm-dim); color: var(--warm); margin-right: 6px; }
+
+    .contrast--cap { border-color: rgba(255, 107, 138, 0.45); background: linear-gradient(180deg, rgba(255, 107, 138, 0.12), var(--panel)); }
+    .contrast .unit { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.05rem; color: var(--ink); }
+    .econ-table { margin-top: 18px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .econ-table [role=row] { display: grid; grid-template-columns: 1fr 1fr; }
+    .econ-table [role=row] + [role=row] { border-top: 1px solid var(--border); }
+    .econ-table span { padding: 12px 16px; font-size: 0.9rem; color: var(--ink-dim); }
+    .econ-table [role=row]:first-child span { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); background: var(--panel); }
+    .econ-table span + span { border-left: 1px solid var(--border); }
+    .goal { margin-top: 28px; padding: 18px 20px; max-width: 560px; border: 1px dashed rgba(255, 107, 138, 0.55); border-radius: 14px; background: rgba(255, 107, 138, 0.07); }
+    .goal[hidden] { display: none; }
+    .goal-line { margin: 0 0 10px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; color: var(--ink-dim); }
+    .goal-line b { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; color: #ff6b8a; font-variant-numeric: tabular-nums; }
+    .goal-bar { height: 9px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .goal-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff6b8a, #f2a541); border-radius: 99px; transition: width 0.8s ease; }
+    .goal .fine { margin: 8px 0 0; }
+    .proof { margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .proof div { padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+    .proof b { display: block; font-family: var(--font-display); font-size: 1.25rem; color: var(--g1); }
+    .proof span { font-size: 0.85rem; color: var(--ink-dim); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    section + section { border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.01em; }
+    .sub { color: var(--ink-dim); max-width: 62ch; margin: 0 0 30px; }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .contrast { padding: 22px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel); }
+    .contrast h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.1rem; }
+    .contrast--us { border-color: rgba(45, 212, 191, 0.4); background: linear-gradient(180deg, var(--g1-dim), var(--panel)); }
+    .contrast ul { margin: 0; padding-left: 1.1em; color: var(--ink-dim); }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .card { padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); display: flex; flex-direction: column; gap: 6px; }
+    .card .ico { font-size: 1.5rem; line-height: 1; }
+    .card h3 { margin: 4px 0 0; font-family: var(--font-display); font-size: 1.1rem; }
+    .card p { margin: 0; color: var(--ink-dim); font-size: 0.93rem; }
+    .card a.more { margin-top: auto; padding-top: 8px; font-size: 0.88rem; }
+    .card .tag { align-self: flex-start; font-family: var(--font-mono); font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; background: var(--warm-dim); color: var(--warm); }
+    .card--star { border-color: rgba(45, 212, 191, 0.45); }
+
+    .timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--border); }
+    .timeline li { position: relative; padding: 0 0 22px 24px; }
+    .timeline li::before { content: ''; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--g1); }
+    .timeline b { font-family: var(--font-mono); color: var(--g1); }
+    .timeline span { display: block; color: var(--ink-dim); }
+
+    .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .way { padding: 24px; border-radius: 16px; border: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; gap: 10px; }
+    .way--main { border-color: var(--g1); background: linear-gradient(180deg, var(--g1-dim), var(--panel)); }
+    .way h3 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; }
+    .way .num { font-family: var(--font-mono); color: var(--g1); font-size: 0.8rem; }
+    .way p, .way li { color: var(--ink-dim); font-size: 0.93rem; margin: 0; }
+    .way ul { padding-left: 1.1em; display: grid; gap: 4px; margin: 0; }
+    .way .btn { margin-top: auto; text-align: center; }
+    code { font-family: var(--font-mono); font-size: 0.82rem; padding: 8px 10px; border-radius: 8px; background: #08110f; border: 1px solid var(--border); display: block; overflow-x: auto; color: var(--ink); }
+    .fine { font-size: 0.8rem; color: var(--ink-dim); }
+
+    .trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 8px; }
+    .trust div { padding: 18px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); }
+    .trust b { display: block; margin-bottom: 4px; font-family: var(--font-display); }
+    .trust span { color: var(--ink-dim); font-size: 0.9rem; }
+
+    /* Appel final */
+    .final { text-align: center; background: radial-gradient(700px 300px at 50% 0%, rgba(45, 212, 191, 0.16), transparent 70%); }
+    .final h2 { font-size: clamp(1.7rem, 4.2vw, 2.6rem); }
+    .final .sub { margin-left: auto; margin-right: auto; }
+    .qrs { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; margin-top: 34px; }
+    .qr { width: 150px; text-align: center; font-size: 0.8rem; color: var(--ink-dim); }
+    .qr .box { background: #fff; padding: 8px; border-radius: 10px; margin-bottom: 8px; }
+    .qr svg { width: 100%; height: auto; display: block; }
+
+    footer { padding: 30px 0 50px; border-top: 1px solid var(--border); color: var(--ink-dim); font-size: 0.85rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; }
+
+    @media (max-width: 720px) {
+      .two { grid-template-columns: 1fr; }
+      .hero { padding: 44px 0 36px; }
+      section { padding: 40px 0; }
+      .top nav a:not(.btn) { display: none; }
+    }
+
+    /* Impression : une affiche lisible sur papier */
+    @media print {
+      :root { --bg: #fff; --panel: #fff; --panel-2: #f3f3f3; --border: #ccc; --ink: #111; --ink-dim: #444; --g1: #0f7f70; --g1-dim: #e6f6f3; --warm: #8a5400; --warm-dim: #fdf0dc; }
+      .top, .cta-row .btn--ghost, .noprint, .screen-only { display: none !important; }
+      .hero { padding: 24px 0 8px; } .proof { margin-top: 18px; }
+      body { font-size: 11pt; }
+      section { padding: 22px 0; break-inside: avoid; }
+      .hero, .final { background: none; }
+      .card, .way, .contrast, .trust div, .proof div { break-inside: avoid; }
+      a { color: inherit; }
+      .btn--primary { background: none; color: #0f7f70; border: 1.5px solid #0f7f70; }
+    }
+    .link-btn { background: none; border: 0; padding: 0; color: var(--ink-dim); font: inherit; text-decoration: underline; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./index.html"><span class="coin">Ğ1</span> Ğ1FabLab</a>
+      <nav aria-label="Navigation">
+        <a href="#economie">Économie</a>
+        <a href="#activites">Activités</a>
+        <a href="#rejoindre">Nous rejoindre</a>
+        <a href="./index.html">La carte</a>
+        <button type="button" class="btn" id="share-page">Partager</button>
+        <a class="btn btn--primary" href="https://opencollective.com/monnaie-libre?utm_source=map.astroport.one&utm_medium=cta&utm_campaign=uplanet-zen" target="_blank" rel="noopener noreferrer">Rejoindre le collectif</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <span class="kicker">UPlanet ẐEN démarre · un chantier ouvert</span>
+        <h1>Possédons et utilisons <em>en commun</em></h1>
+        <p class="lead">Toujours intéressé par la monnaie libre ? Nous lançons <strong>un réseau social auto-hébergé chez nos membres</strong>, et l'économie qui va avec : ce que nous utilisons, ce que nous possédons, en commun.</p>
+        <div class="cta-row">
+          <a class="btn btn--primary btn--big" href="https://opencollective.com/monnaie-libre?utm_source=map.astroport.one&utm_medium=cta&utm_campaign=uplanet-zen" target="_blank" rel="noopener noreferrer">Rejoindre le collectif</a>
+          <a class="btn btn--big btn--ghost" href="./index.html">Voir la carte Ğ1</a>
+        </div>
+        <p class="soon"><span class="tag">BIENTÔT</span>Le réseau social : <a href="https://coracle.copylaradio.com" target="_blank" rel="noopener noreferrer">coracle.copylaradio.com</a>, en cours de préparation. Les premiers membres le façonnent avec nous.</p>
+
+        <div class="goal" id="goal" hidden>
+          <p class="goal-line"><b id="goal-remaining"></b><span id="goal-label"></span></p>
+          <div class="goal-bar" role="progressbar" aria-label="Progression du collectif" aria-valuemin="0" aria-valuemax="100" id="goal-progress"><i id="goal-fill"></i></div>
+          <p class="fine" id="goal-detail"></p>
+        </div>
+
+        <div class="proof" role="list">
+          <div role="listitem"><b>Depuis 2017</b><span>à construire l'alternative, pas seulement à la dénoncer</span></div>
+          <div role="listitem"><b>100 % logiciel libre</b><span>code ouvert, vérifiable par tous</span></div>
+          <div role="listitem"><b>Comptes publics</b><span>chaque don et chaque dépense sont visibles</span></div>
+          <div role="listitem"><b>Zéro salaire</b><span>vos contributions financent l'infrastructure</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="screen-only">
+      <div class="wrap">
+        <h2>Le constat, en une phrase</h2>
+        <p class="sub">Aujourd'hui, vos données, vos conversations et votre argent sont contrôlés par d'autres.</p>
+        <div class="two">
+          <div class="contrast">
+            <h3>Le web que vous connaissez</h3>
+            <ul>
+              <li>Vos photos et vos messages vivent chez un géant.</li>
+              <li>Les règles et les prix changent sans votre avis.</li>
+              <li>Votre présence enrichit un propriétaire lointain.</li>
+            </ul>
+          </div>
+          <div class="contrast contrast--us">
+            <h3>Ce que nous bâtissons</h3>
+            <ul>
+              <li>Un boîtier chez vous : votre cloud personnel et privé.</li>
+              <li>Des boîtiers reliés entre eux, résistants à la censure.</li>
+              <li>Une monnaie libre et des outils conçus par et pour leurs membres.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="economie" class="screen-only">
+      <div class="wrap">
+        <h2>L'économie : Ẑen et ẐEN</h2>
+        <p class="sub">Deux unités pour compter, ensemble, ce que nous utilisons et ce que nous possédons en commun.</p>
+        <div class="two">
+          <div class="contrast contrast--us">
+            <h3>Ẑen · opex</h3>
+            <p class="unit">ce que nous <b>utilisons</b> en commun</p>
+            <ul>
+              <li>L'usage de l'infrastructure : hébergement, relais, services, IA locale.</li>
+              <li>La participation aux frais (PAF) des CoeurBox, comptée en Ẑen par semaine.</li>
+              <li>Les jetons d'usage du MULTIPASS.</li>
+            </ul>
+          </div>
+          <div class="contrast contrast--cap">
+            <h3>ẐEN · capex</h3>
+            <p class="unit">ce que nous <b>possédons</b> en commun</p>
+            <ul>
+              <li>Le capital de l'infrastructure : les machines, le réseau, le code.</li>
+              <li>La ZEN Card (ẐEN CAPEX), la carte de chaque titulaire du capital.</li>
+              <li>Une gouvernance au service du collectif, pas d'un propriétaire lointain.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="econ-table" role="table" aria-label="Deux mondes UPlanet">
+          <div role="row"><span role="columnheader">UPlanet ORIGIN · dev</span><span role="columnheader">UPlanet ẐEN · prod</span></div>
+          <div role="row"><span role="cell">Le bac à sable ouvert, pour découvrir.</span><span role="cell">La constellation certifiée, en économie réelle.</span></div>
+          <div role="row"><span role="cell">1 Ẑ = 0,1 Ğ1 (monnaie de jeu)</span><span role="cell">1 Ẑ = 1 € (unité coopérative)</span></div>
+        </div>
+        <p class="fine">Valeurs selon la documentation d'Astroport.ONE.</p>
+      </div>
+    </section>
+
+    <section id="regles" class="screen-only">
+      <div class="wrap">
+        <h2>Les règles du jeu</h2>
+        <p class="sub">Un bien commun numérique, une identité qui vous appartient, un réseau qui se renforce en grandissant.</p>
+        <div class="cards">
+          <article class="card card--star">
+            <span class="ico" aria-hidden="true">⚖️</span>
+            <h3>AGPL-3.0 : un bien commun numérique</h3>
+            <p>Tout le code est libre sous licence AGPL-3.0. Quiconque l'utilise en ligne peut en obtenir les sources, et toute amélioration revient au commun.</p>
+            <a class="more" href="./LICENSE">Lire la licence</a>
+          </article>
+          <article class="card card--star">
+            <span class="ico" aria-hidden="true">🔑</span>
+            <h3>La clé publique d'abord</h3>
+            <p>Sur UPlanet, le champ courriel devient le marqueur de votre clé publique : c'est la clé qui vous identifie, pas une adresse confiée à un tiers. Nous pensons que SMTP, POP et IMAP sont inutiles avec UPlanet, Nostr et IPFS.</p>
+          </article>
+          <article class="card card--star">
+            <span class="ico" aria-hidden="true">🌐</span>
+            <h3>N² : un réseau fractal</h3>
+            <p>Chaque CoeurBox Astroport.ONE se connecte selon les amitiés de leus capitaines. Vous choisissez votre Astroport. Le protocole de synchronisation N² fonctionne pour chacun.</p>
+            <a class="more" href="./index.html">Voir les CoeurBox sur la carte</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="activites" class="screen-only">
+      <div class="wrap">
+        <h2>Ce que fait le Ğ1FabLab</h2>
+        <p class="sub">Un pôle de recherche, de formation et de fabrication d'outils libres autour de la monnaie libre Ğ1. Voici ce qui existe déjà, et ce qui arrive.</p>
+        <div class="cards">
+          <article class="card card--star">
+            <span class="ico" aria-hidden="true">🗺️</span>
+            <h3>La carte Ğ1</h3>
+            <p>Retrouvez les membres de la monnaie libre près de chez vous, filtrez ceux qui sont membres de la toile de confiance, cherchez par le sens, écrivez-leur en messagerie chiffrée Cesium+ ou envoyez une vraie carte postale. C'est la page que vous visitez.</p>
+            <a class="more" href="./index.html">Ouvrir la carte</a>
+          </article>
+          <article class="card card--star">
+            <span class="tag">EN CHANTIER</span>
+            <span class="ico" aria-hidden="true">💬</span>
+            <h3>Réseau social auto-hébergé</h3>
+            <p>Un client Nostr (Coracle) relié à votre identité MULTIPASS et à votre portefeuille Ğ1, hébergé sur les stations de nos membres. Pas de plateforme centrale : le réseau, c'est vous.</p>
+            <a class="more" href="https://coracle.copylaradio.com" target="_blank" rel="noopener noreferrer">coracle.copylaradio.com</a>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">📦</span>
+            <h3>La ♥BOX, avec Astroport.ONE</h3>
+            <p>Un mini-PC branché à la maison devient votre cloud privé : photos, documents, contacts, chez vous plutôt que chez Google ou Dropbox.</p>
+            <a class="more" href="https://github.com/papiche/Astroport.ONE" target="_blank" rel="noopener noreferrer">Le code sur GitHub</a>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">🌍</span>
+            <h3>UPlanet</h3>
+            <p>Le réseau décentralisé qui relie toutes les ♥BOX grâce à IPFS et Nostr : conversations et stockage privés, résilients, sans point central.</p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">🪪</span>
+            <h3>MULTIPASS et UPassport</h3>
+            <p>Votre clé d'accès au réseau : une identité Nostr adossée à un portefeuille Ğ1, créée et gérée sur la station de votre choix.</p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">💶</span>
+            <h3>La Ğ1 et le jeton Ẑen</h3>
+            <p>La Ğ1 est une monnaie co-créée par ses membres, sécurisée par la toile de confiance. Le Ẑen est notre monnaie de service interne, basée sur la Ğ1, pour payer l'hébergement simplement.</p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">🧾</span>
+            <h3>Le Ğ1Billet</h3>
+            <p>Imprimez vous-même vos billets papier Ğ1, six par feuille A4, avec leurs QR codes de solde et de profil. Intégré à UPassport depuis 2026.</p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">🤖</span>
+            <h3>Une IA qui reste chez vous</h3>
+            <p>Une intelligence artificielle locale pour que BRO puisse vous aider sans jamais qu'elle ne partent à l'extérieur.</p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">🎓</span>
+            <h3>Formation et recherche</h3>
+            <p>Un parcours d'initiation pour passer d'utilisateur curieux à co-propriétaire de l'infrastructure : archivage, IA locale, Nostr, économie du Ẑen.</p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">🌳</span>
+            <h3>Jeux et projets de terrain</h3>
+            <p>La gouvernance démocratique devenue un jeu, « 321 DU », utilisé dans des projets de forêt jardin.</p>
+            <a class="more" href="https://pad.p2p.legal/s/321DU.LeJeu" target="_blank" rel="noopener noreferrer">Découvrir le jeu</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-only">
+      <div class="wrap">
+        <h2>Notre parcours</h2>
+        <p class="sub">Une construction patiente, faite d'expériences et d'apprentissages.</p>
+        <ol class="timeline">
+          <li><b>2018</b><span>Adhésion à la monnaie libre.</span></li>
+          <li><b>2019</b><span>Premier essai G1SMS, arrêté volontairement : trop centralisé.</span></li>
+          <li><b>2020</b><span>Portefeuilles papier simples avec le Ğ1Billet.</span></li>
+          <li><b>2021 – 2026</b><span>Naissance de tout l'écosystème décentralisé : Astroport.ONE, UPlanet, MULTIPASS.</span></li>
+          <li><b>2026</b><span>Le Ğ1Billet devient natif d'UPassport, lancement du cloud personnel chiffré « FaceCloud » et de l'économie de compétences WoTx².</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="screen-only">
+      <div class="wrap">
+        <h2>Pourquoi nous faire confiance</h2>
+        <p class="sub">Nous ne vous demandons pas de nous croire sur parole : tout est vérifiable.</p>
+        <div class="trust">
+          <div><b>Transparence radicale</b><span>Nous sommes une association de fait, et nos comptes sont tenus sur Open Collective : chaque don reçu et chaque dépense sont inscrits dans un registre public.</span></div>
+          <div><b>Zéro salaire</b><span>Vos contributions couvrent la participation aux frais de l'infrastructure : toit, électricité, connexion des auto-hébergeurs.</span></div>
+          <div><b>Honnêteté sur l'état du projet</b><span>C'est un chantier ouvert. Ça évolue vite, des choses peuvent encore casser, et vos retours comptent vraiment.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rejoindre">
+      <div class="wrap">
+        <h2>Trois façons de nous rejoindre</h2>
+        <p class="sub">Choisissez la vôtre. Aucune n'exige de compétences techniques.</p>
+        <div class="ways">
+          <div class="way way--main">
+            <span class="num">01 · LA PLUS SIMPLE</span>
+            <h3>Rejoindre le collectif</h3>
+            <p>Devenez membre du collectif Ğ1FabLab sur Open Collective. Plusieurs formules :</p>
+            <ul>
+              <li><b>Don libre</b>, ponctuel ou récurrent</li>
+              <li><b>Membre MULTIPASS</b>, 5 €/mois : accès à l'Espace UPlanet</li>
+              <li><b>Recherche et développement</b>, dès 20 €/mois</li>
+              <li><b>Soutien solidaire au Labo</b>, dès 50 €/mois</li>
+            </ul>
+            <p class="fine" id="goal-way" hidden></p>
+            <p class="fine">Montants indicatifs : le détail à jour est sur la page du collectif. Vous pouvez mettre à zéro le pourboire versé à la plateforme.</p>
+            <a class="btn btn--primary" href="https://opencollective.com/monnaie-libre?utm_source=map.astroport.one&utm_medium=cta&utm_campaign=uplanet-zen" target="_blank" rel="noopener noreferrer">Rejoindre le collectif</a>
+          </div>
+          <div class="way">
+            <span class="num">02 · POUR LES BRICOLEURS</span>
+            <h3>Héberger une ♥BOX</h3>
+            <p>Installez Astroport.ONE sur un PC Linux ou un Raspberry Pi et devenez un maillon du réseau. Votre station apparaît sur la carte de l'essaim UPlanet.</p>
+            <code>curl -s https://install.astroport.com | bash</code>
+            <p class="fine">Faites lire le code votre IA, aidez nous à coder le meilleur installeur.</p>
+            <a class="btn" href="https://astroport.one" target="_blank" rel="noopener noreferrer">Tout savoir sur Astroport.ONE</a>
+          </div>
+          <div class="way">
+            <span class="num">03 · EN DEUX MINUTES</span>
+            <h3>Passer le mot</h3>
+            <p>Envoyez une carte postale à un membre depuis la carte : une feuille A4 à imprimer, plier et poster, avec le QR code vers g1sms.fr.</p>
+            <p>Ou imprimez cette page : elle est pensée pour s'afficher en mairie, en tiers-lieu ou à la médiathèque.</p>
+            <button class="btn noprint" type="button" onclick="window.print()">Imprimer cette page</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="wrap">
+        <h2>Ensemble, bâtissons un coin d'Internet qui nous appartient</h2>
+        <p class="sub">Toujours intéressé par la monnaie libre ? Venez construire le réseau social de nos membres, dès maintenant, sur le chantier ouvert.</p>
+        <a class="btn btn--primary btn--big" href="https://opencollective.com/monnaie-libre?utm_source=map.astroport.one&utm_medium=cta&utm_campaign=uplanet-zen" target="_blank" rel="noopener noreferrer">Rejoindre le collectif</a>
+        <div class="qrs">
+          <div class="qr"><div class="box" id="qr-oc" role="img" aria-label="QR code Open Collective"></div>Rejoindre le collectif<br>opencollective.com/monnaie-libre</div>
+          <div class="qr"><div class="box" id="qr-site" role="img" aria-label="QR code g1sms.fr"></div>Le Ğ1FabLab<br>g1sms.fr</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Ğ1FabLab · chantier ouvert · logiciel libre <a href="./LICENSE">AGPL-3.0</a>, un bien commun numérique · <a href="./README.md">code source</a> · <button type="button" id="version" class="link-btn" hidden></button></span>
+      <span><a href="https://g1sms.fr" target="_blank" rel="noopener noreferrer">G1FabLab</a> · <a href="https://opencollective.com/monnaie-libre?utm_source=map.astroport.one&utm_medium=cta&utm_campaign=uplanet-zen" target="_blank" rel="noopener noreferrer">Open Collective</a> · <a href="https://coracle.copylaradio.com" target="_blank" rel="noopener noreferrer">Coracle (en préparation)</a> · <a href="./index.html">La carte Ğ1</a> · <a href="https://astroport.one" target="_blank" rel="noopener noreferrer">Astroport.ONE</a></span>
+    </div>
+  </footer>
+
+  <script src="./vendor/qrcode/qrcode.js"></script>
+  <script>
+    // QR codes générés dans le navigateur : rien n'est envoyé nulle part
+    (function () {
+      function draw(id, url) {
+        var el = document.getElementById(id);
+        if (!el || typeof qrcode !== 'function') return;
+        var qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        el.innerHTML = qr.createSvgTag({ cellSize: 2, margin: 0, scalable: true });
+      }
+      draw('qr-oc', 'https://opencollective.com/monnaie-libre');
+      draw('qr-site', 'https://g1sms.fr');
+    })();
+  </script>
+  <script>
+    // Partager : menu natif sur mobile, sinon copie du texte et du lien
+    document.getElementById('share-page').addEventListener('click', async () => {
+      const data = { title: 'UPlanet ẐEN démarre', text: 'UPlanet ẐEN démarre : possédons et utilisons en commun. Économie Ẑen (opex) et ẐEN (capex), logiciel libre AGPL. Embarquez !', url: 'https://map.astroport.one/activites.html' };
+      if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      const btn = document.getElementById('share-page');
+      try { await navigator.clipboard.writeText(data.text + ' ' + data.url); btn.textContent = 'Lien copié'; } catch (e) { btn.textContent = data.url; }
+      setTimeout(() => { btn.textContent = 'Partager'; }, 2500);
+    });
+  </script>
+  <script type="module">
+    // Progression du collectif : collective.json (écrit au déploiement) puis chiffre en direct d'Open Collective
+    import { loadCollective } from './js/collective.js';
+    import { showVersion } from './js/version.js';
+    showVersion(document.getElementById('version'));
+    const fmt = (n) => Number(n).toLocaleString('fr-FR');
+    loadCollective().then((c) => {
+      if (!c || !(c.remaining >= 0)) return;
+      document.getElementById('goal-remaining').textContent = fmt(c.remaining);
+      document.getElementById('goal-label').textContent = `membres à embarquer pour ouvrir UPlanet ẐEN[0], quel que soit votre don. Objectif : ${fmt(c.goal)} adresses, les « amis par défaut » du prochain coracle.astroport.one.`;
+      document.getElementById('goal-fill').style.width = `${c.percent}%`;
+      document.getElementById('goal-progress').setAttribute('aria-valuenow', String(Math.round(c.percent)));
+      document.getElementById('goal-detail').textContent = `${fmt(c.contributors)} membres sur ${fmt(c.goal)} · ${fmt(Math.round(c.recurringMonthEur))} € par mois déjà engagés`;
+      document.getElementById('goal').hidden = false;
+      const way = document.getElementById('goal-way');
+      way.textContent = `Il reste ${fmt(c.remaining)} places avant l'ouverture du serveur ẐEN[0].`;
+      way.hidden = false;
+    }).catch(() => {});
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "g1v1map-tools",
+  "private": true,
+  "type": "module",
+  "description": "Outils de construction de G1v1map (non publiés sur IPFS)",
+  "dependencies": {
+    "@huggingface/transformers": "4.3.1"
+  }
+}
