@@ -182,6 +182,20 @@ node tool/build_vectors.mjs          # premier passage : télécharge le modèle
 
 Pas d'étape de compilation : les modules ES sont servis tels quels.
 
+### Fichiers volumineux absents du dépôt Git
+
+Trois éléments sont exclus de Git (`.gitignore`) : `tool/node_modules/`, `models/` et `vendor/transformers/transformers.min.js`
+(trop gros pour GitHub, ou signalé à tort comme secret par la protection anti-secrets). Après un `git clone`, la recherche
+sémantique ne marche pas tant qu'on ne les a pas recréés :
+
+```bash
+cd tool && npm install && cd ..                  # installe @huggingface/transformers 4.3.1 (verrouillé)
+cp tool/node_modules/@huggingface/transformers/dist/transformers.min.js vendor/transformers/transformers.min.js
+node tool/build_vectors.mjs                      # télécharge models/Xenova/multilingual-e5-small si absent
+```
+
+`deploy_ipfs.sh` publie ces fichiers depuis le disque : ils doivent donc exister avant de publier.
+
 ```
 index.html · activites.html     la carte et la page de présentation (autonome, imprimable)
 css/style.css                   styles
