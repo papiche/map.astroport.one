@@ -1,6 +1,6 @@
 # map.astroport.one — la carte de la monnaie libre et de ses stations
 
-**Qui est autour de moi dans la monnaie libre Ğ1 ? Où se trouvent les stations Astroport.ONE qui hébergent des comptes ?**
+**Qui est autour de moi dans la monnaie libre Ğ1 ? Où se trouvent les stations astroportd qui hébergent des comptes ?**
 Cette carte répond en une page, sans compte et sans rien installer.
 
 Elle est publiée par le **Ğ1FabLab** pour deux publics :
@@ -33,8 +33,8 @@ publié sur **IPFS** sous le nom `map.astroport.one`.
 ### Deux couleurs, deux mondes
 
 - **Mode Membres Ğ1** : **violet** = membre actuel de la toile de confiance Duniter v2 ; **turquoise** = autre profil Ğ1.
-- **Mode CoeurBox Astroport.ONE** : cœur **rose** = station en ligne ; **gris** = injoignable ; **bleu** = joignable seulement par
-  le maillage P2P (pas d'adresse web) ; **doré Ẑ** = ZEN Card géolocalisée.
+- **Mode CoeurBox astroportd** : cœur **rose** = station en ligne ; **gris** = injoignable ; **bleu** = joignable seulement par
+  le maillage P2P (pas d'adresse web).
 
 ### Pourquoi plus de messagerie intégrée
 
@@ -45,9 +45,8 @@ a été retiré**, pour trois raisons :
    ouvre tout le coffre, fonds compris. Une carte publique n'est pas le bon endroit pour taper un secret, même quand le
    code reste dans le navigateur.
 2. **Il dépendait d'un seul pod Cesium+** (`g1.data.e-is.pro`), sans repli : le jour où il s'arrête, la fonction casse.
-3. **Il ne correspond plus au projet** : le Ğ1FabLab prépare un réseau social auto-hébergé chez ses membres
-   ([coracle.copylaradio.com](https://coracle.copylaradio.com)), où l'on écrit avec une clé Nostr qui ne donne jamais accès
-   à des fonds.
+3. **Il ne correspond plus au projet** : chaque station astroportd offre à ses membres messages privés chiffrés et visio, avec
+   une clé Nostr qui ne donne jamais accès à des fonds ([modes d'emploi pas à pas](https://papiche.github.io/astroportd/PAS_A_PAS.html)).
 
 Pour contacter quelqu'un, la fiche garde les liens qu'il a lui-même publiés ; ils s'ouvrent dans votre application habituelle.
 
@@ -71,8 +70,8 @@ sans être déclarée en panne.
 
 **Autres sources**, lues ensemble (l'une qui tombe n'arrête pas les autres) : d'autres relais ORIGIN
 (`?relay=wss://relai.exemple.org`, quatre au plus), l'annuaire d'une station donnée
-(`?station=https://ma-station.exemple.org`, trois au plus, en HTTPS, via `GET /api/v1/stations`), l'annuaire de
-`qo-op.com` en secours, et l'UPassport historique.
+(`?station=https://ma-station.exemple.org`, trois au plus, en HTTPS, via `GET /api/v1/stations`) et l'annuaire de
+`qo-op.com` en secours. Le bouton MULTIPASS d'une fiche ouvre `<station>/register`, servi par astroportd.
 
 **Les MULTIPASS** (comptes Ẑen) sont rattachés à leur station mais **jamais placés sur la carte** : la ville qu'ils
 annoncent est celle de l'adresse IP de l'hôte, pas celle de la personne.
@@ -144,12 +143,11 @@ ovh-me coops                                            # vérifier : « zone as
 OVH_COOP=nom-de-la-coop ./deploy_ipfs.sh                # si la station a plusieurs coopératives
 ```
 
-À défaut du plugin, le script retombe sur l'ancien `ovh.me.sh` d'Astroport.ONE (`OVH_SH=…`). Sans l'un ni l'autre, il s'arrête
-en disant quoi installer ; la commande à la main est `ovh-me upsert map <CID>`.
+Sans le plugin, le script s'arrête en disant quoi installer ; la commande à la main est `ovh-me upsert map <CID>`.
 
 Le contrôle de **CNAME** (`map` → `astroport.one.`, nécessaire parce qu'un TXT `_dnslink.map` fait de `map` un nom « existant »
-que le joker `*.astroport.one` ne couvre plus) et le réglage du TTL utilisent encore `ovh.me.sh` ; sans lui, le script le dit et
-continue (`--no-host` pour sauter). Le plugin écrit un TTL de 0 : un changement se voit tout de suite.
+que le joker `*.astroport.one` ne couvre plus) passe par `ovh-me host map` (`--no-host` pour sauter). Le plugin écrit un TTL de 0 :
+un changement se voit tout de suite.
 
 **Prérequis** : `ipfs` (démon lancé), `node` ≥ 20, `curl`, `dig`, et le plugin `dnslink`. **Côté serveur web**, `map.astroport.one`
 doit avoir un hôte et un certificat ; sinon le site reste joignable par les passerelles des stations
@@ -221,7 +219,7 @@ copié au déploiement.
   discriminants, et ceux ajoutés entre deux déploiements ne sortent que par les mots.
 - **Frise** : avant le passage en v2 (7 mars 2026), il n'existe pas d'événement de sortie ; un compte alors déjà sorti est
   daté de ce jour, et la frise le signale.
-- **Stations** : `u.astroport.one` n'est pas encore ouvert (le navigateur journalise l'échec de connexion).
+- **Stations** : l'UPlanet ẐEN[0] n'est pas encore ouverte (son annuaire peut répondre par une erreur dans la console).
 
 ---
 
@@ -237,4 +235,4 @@ utilisateurs d'un service en ligne : le code du navigateur est publié non minif
 publication sont dans `source/`.
 
 Liens : [g1sms.fr](https://g1sms.fr) (le Ğ1FabLab) · [Open Collective](https://opencollective.com/monnaie-libre) ·
-[Astroport.ONE](https://astroport.one) (le logiciel des stations).
+[astroportd](https://github.com/papiche/astroportd) (le logiciel des stations).

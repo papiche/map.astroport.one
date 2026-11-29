@@ -3,7 +3,7 @@
 //
 // Un membre est un contributeur, quel que soit son don : tous les dons sont bienvenus. L'objectif
 // (300 membres) est une valeur de travail : ces 300 adresses serviront de clés « amis par défaut » du
-// prochain coracle.astroport.one. Il est réglé dans collective.json par tool/build_collective.mjs
+// futur réseau social des membres. Il est réglé dans collective.json par tool/build_collective.mjs
 // (OC_GOAL). Le montant récurrent engagé reste fourni à titre d'information.
 //
 // Chiffres : le navigateur lit collective.json (écrit au déploiement), puis tente un rafraîchissement

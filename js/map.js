@@ -3,7 +3,7 @@
 
 // Trois familles de marqueurs : membre actuel de la toile de confiance Duniter v2 (violet),
 // autre profil Ğ1 (turquoise).
-// Stations Astroport.ONE (mode « stations ») : rose pour une station en ligne, gris si elle ne répond pas, bleu pour une
+// Stations astroportd (mode « stations ») : rose pour une station en ligne, gris si elle ne répond pas, bleu pour une
 // station sans adresse web, joignable seulement par le maillage P2P de son UPlanet.
 export const KIND_COLORS = {
   member: '#b794f6',
@@ -11,12 +11,10 @@ export const KIND_COLORS = {
   station: '#ff6b8a',
   stationOff: '#8a8f98',
   stationMesh: '#8cc8ff',
-  zencard: '#ffd166',
 };
-const GLYPHS = { member: 'Ğ1', g1: 'Ğ1', station: '♥', stationOff: '♥', stationMesh: '♥', zencard: 'Ẑ' };
+const GLYPHS = { member: 'Ğ1', g1: 'Ğ1', station: '♥', stationOff: '♥', stationMesh: '♥' };
 
 export function kindOf(entry) {
-  if (entry.source === 'zencard') return 'zencard';
   if (entry.source === 'station') return entry.p2pOnly ? 'stationMesh' : entry.online === false ? 'stationOff' : 'station';
   return entry.isMemberV2 === true ? 'member' : 'g1';
 }

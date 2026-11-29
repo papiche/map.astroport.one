@@ -1,20 +1,14 @@
-// Stations Astroport.ONE en ligne, lues sur un serveur d'exploration (même méthode que earth/g1.html).
-//
-// La racine d'un UPassport (https://u.<domaine>/) renvoie les données de la station et la liste SWARM des
-// stations qu'elle connaît (leur 12345.json). On filtre les stations locales (non routables), on garde les
-// champs publics utiles à la carte et on laisse de côté les données personnelles du capitaine
-// (courriel, clés) que ces fichiers contiennent.
+// Stations astroportd en ligne, lues dans l'annuaire que chaque station sert (`GET /api/v1/stations`) et dans les balises
+// 30850 du relai ORIGIN. Aucune donnée personnelle n'est conservée.
 
 export const SERVERS = [
-  // Les stations ORIGIN (UPassport historique ou astroportd) : si `u.copylaradio.com` ne répond plus, l'entrée est remplie par
-  // les balises de l'UPlanet ORIGIN lues sur le relai ORIGIN (voir `ORIGIN_SWARM`).
+  // Les stations ORIGIN : l'annuaire de `copylaradio.com`, complété par les balises de l'UPlanet ORIGIN lues sur le relai ORIGIN (voir `ORIGIN_SWARM`).
   { id: 'origin', base: 'copylaradio.com', label: 'ORIGIN', role: 'bac à sable ouvert',
     blurb: 'Réseau ouvert : le bac à sable pour découvrir UPlanet.' },
   { id: 'zen', base: 'astroport.one', label: 'astroport.one', role: 'UPlanet ẐEN[0]',
     blurb: 'Constellation certifiée, en monnaie réelle. Pas encore ouverte : ouverture quand le collectif aura embarqué assez de membres.' },
 ];
 
-export const rootUrl = (server) => `https://u.${server.base}/`;
 // Stations astroportd : chaque station sert `GET /api/v1/stations`, l'annuaire de son UPlanet (balises 30850 : places,
 // position à ≈ 1 km, matériel, adresse d'inscription), lisible depuis toute origine. On le lit sur le domaine du serveur
 // et sur les stations passées dans l'adresse de la carte (`?station=https://ma-station.exemple.org`).
@@ -35,41 +29,7 @@ async function getJSON(url, ms) {
 
 const TIERS = [[41, 'brain', 'Brain'], [11, 'standard', 'Standard'], [0, 'light', 'Light']];
 
-/** Station normalisée depuis un 12345.json (racine ou entrée SWARM). null si inutilisable. */
-export function toStation(m, { primary = false } = {}) {
-  const uspot = m.uSPOT || '';
-  if (!uspot) return null;
-  if (!primary && isLocal(uspot)) return { local: true };
-  const cap = m.capacities || {};
-  const stor = (cap.storage_details || {}).root || {};
-  const eco = m.economy || {};
-  const center = m.CENTER || {};
-  const lat = num(m.STATION_LAT) || num(center.LAT);
-  const lon = num(m.STATION_LON) || num(center.LON);
-  const hasPosition = lat !== 0 || lon !== 0; // 0/0 = position inconnue
-  const score = parseInt(cap.power_score, 10) || parseInt(m.power_score, 10) || 0;
-  const tier = TIERS.find(([min]) => score >= min);
-  const id = m.ipfsnodeid || m.IPFSNODEID || uspot;
-  const hostname = m.hostname || '';
-  const city = m.IPCity || '';
-  return {
-    id: `station-${id}`, source: 'station',
-    title: hostname || uspot, hostname, city: city.replace(/,\s*France$/, ''),
-    uspot, myIpfs: m.myIPFS || '', relay: m.myRELAY || '', g1station: m.g1station || '', ipfsnodeid: id,
-    lat: hasPosition ? lat : null, lon: hasPosition ? lon : null,
-    online: primary ? true : null,
-    powerScore: score, tier: tier[1], tierLabel: tier[2],
-    gpuName: (cap.gpu || {}).name || '', gpuVram: num((cap.gpu || {}).vram_gb),
-    cpuCores: parseInt(cap.cpu_cores, 10) || 0, ramGb: num(cap.ram_gb),
-    diskGb: num(stor.available_gb || cap.available_space_gb),
-    nostrSlots: parseInt(cap.nostr_slots, 10) || 0, zcSlots: parseInt(cap.zencard_slots, 10) || 0,
-    paf: parseInt(m.PAF, 10) || Math.round((parseInt(eco.captain_remuneration, 10) || 0) / 2),
-    multipass: parseInt(eco.multipass_count, 10) || 0, zencards: parseInt(eco.zencard_count, 10) || 0,
-    uptime: m.uptime || '', version: m.version || '',
-    enriched: Boolean(cap.storage_details),
-  };
-}
-
+/** TIERS : classes de puissance d'une station. */
 /** Station normalisée depuis une ligne de l'annuaire astroportd (`GET /api/v1/stations`). null si inutilisable. */
 export function fromDirectory(r) {
   if (!r || !r.station) return null;
@@ -80,7 +40,7 @@ export function fromDirectory(r) {
   return {
     id: `station-${r.station}`, source: 'station', astroportd: true,
     title: r.name || r.station, hostname: r.name || '', city: '',
-    uspot: url, join: /^https:\/\//.test(r.join || '') ? r.join : '', myIpfs: '', relay: r.relay || '', g1station: '', ipfsnodeid: r.station,
+    url, join: /^https:\/\//.test(r.join || '') ? r.join : '', relay: r.relay || '', ipfsnodeid: r.station,
     lat: lat !== null && lon !== null ? lat : null, lon: lat !== null && lon !== null ? lon : null,
     online: url ? null : false,
     powerScore: Math.round(num(r.power)), tier: tier[1], tierLabel: tier[2],
@@ -88,7 +48,7 @@ export function fromDirectory(r) {
     nostrSlots: r.total || 0, zcSlots: 0, used: r.used || 0, open: r.open !== false,
     paf: r.paf_cents ? Math.round(r.paf_cents) / 100 : 0,
     present: r.present !== false, mode: r.mode || null, uplanet: r.uplanet || null, coop: /^[0-9a-f]{64}$/.test(r.coop || '') ? r.coop : null, charterVersion: r.charter_version || null, price: r.price != null && Number.isFinite(parseFloat(r.price)) ? parseFloat(r.price) : null, // en Ẑ, deux décimales (« 1.00 »)
-    multipass: 0, zencards: 0, uptime: '', version: '', enriched: true,
+    multipass: 0, uptime: '', version: '', enriched: true,
     // Station sans adresse web : elle n'est joignable que par le maillage P2P de son UPlanet (aucun DNS). Sa balise récente dit
     // qu'elle vit ; ce n'est pas une station « injoignable ».
     p2pOnly: !url,
@@ -98,16 +58,10 @@ export function fromDirectory(r) {
   };
 }
 
-// ---- ZEN Cards et MULTIPASS ----
-// Deux populations, deux sources publiques, deux traitements :
-//  - ZEN Card (ẐEN CAPEX) : champ PLAYERs de la racine de chaque station, avec une position à 0,01° près.
-//    Ce sont des marqueurs de la carte.
-//  - MULTIPASS : profils Nostr (kind 0, tag « g1pub: ») lus sur le relais. Ils n'ont PAS de position : leur
-//    champ « city » est la ville IP de la station d'accueil, pas celle de la personne. Ils sont donc rattachés
-//    à leur station (nombre et identifiants dans sa fiche) et jamais placés sur la carte.
-// Minimisation : ces sources contiennent des courriels, des adresses Ğ1, des soldes, des images, des liens, et
-// des noms de profil dérivés du courriel. On n'en garde que l'identifiant Nostr (et la station d'accueil).
-// Aucun de ces champs sensibles n'est conservé, affiché ni transmis, y compris le nom de profil.
+// ---- MULTIPASS ----
+// Profils Nostr (kind 0, tag « g1pub: ») lus sur le relais. Ils n'ont PAS de position : leur champ « city » est la ville
+// de la station d'accueil, pas celle de la personne. Ils sont rattachés à leur station (nombre et identifiants dans sa fiche)
+// et jamais placés sur la carte. On n'en garde que l'identifiant Nostr : ni courriel, ni solde, ni nom de profil.
 
 const BECH32 = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 function bech32Polymod(values) {
@@ -142,33 +96,6 @@ export function npubFromHex(hex) {
 const round2 = (v) => Math.round(parseFloat(v) * 100) / 100;
 const located = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && (lat !== 0 || lon !== 0);
 const shortNpub = (npub) => `${npub.slice(0, 9)}…${npub.slice(-4)}`;
-
-/** ZEN Card minimale depuis une entrée PLAYERs ; null si l'identifiant est absent. */
-export function toZenCard(p, station) {
-  const npub = npubFromHex(p?.HEX);
-  if (!npub) return null;
-  const lat = round2(p.LAT); const lon = round2(p.LON);
-  const ok = located(lat, lon);
-  return {
-    id: `zencard-${p.HEX.toLowerCase()}`, source: 'zencard', npub, title: `ZEN Card ${shortNpub(npub)}`,
-    stationId: station.id, stationName: station.hostname || station.title,
-    lat: ok ? lat : null, lon: ok ? lon : null,
-  };
-}
-
-/** ZEN Cards publiées par une liste de stations : leur racine est lue en parallèle (celles qui l'interdisent sont ignorées). */
-export async function loadZenCards(stations, { rootPlayers = [], ms = 9000 } = {}) {
-  const out = new Map();
-  const primary = stations[0];
-  if (primary) for (const p of rootPlayers) { const z = toZenCard(p, primary); if (z) out.set(z.id, z); }
-  const others = stations.slice(1).filter((st) => st.uspot && !st.astroportd);
-  const settled = await Promise.allSettled(others.map(async (st) => ({ st, root: await getJSON(`${st.uspot.replace(/\/$/, '')}/`, ms) })));
-  for (const r of settled) {
-    if (r.status !== 'fulfilled') continue;
-    for (const p of r.value.root.PLAYERs || []) { const z = toZenCard(p, r.value.st); if (z) out.set(z.id, z); }
-  }
-  return [...out.values()];
-}
 
 /** Interroge un relais Nostr (WebSocket) et rend les événements reçus avant EOSE ou le délai. */
 function relayQuery(relayUrl, filter, ms = 10000) {
@@ -220,45 +147,29 @@ export function attachMultipass(stations, multipass) {
   return orphans;
 }
 
-/** Liste des stations d'un serveur : { stations, hidden: { local, noPosition }, generated }. Lance si injoignable. */
+/** Liste des stations d'un serveur : { stations, hidden: { local, noPosition }, swarms }. Lance si aucun annuaire ne répond. */
 export async function loadStations(server, { timeoutMs = 10000 } = {}) {
-  // Deux sources, lues ensemble : le UPassport historique (12345.json) et l'annuaire des stations astroportd.
   const bases = [`https://${server.base}`, ...extraSeeds()];
-  const [rootR, ...dirR] = await Promise.allSettled([getJSON(rootUrl(server), timeoutMs), ...bases.map((b) => getJSON(directoryUrl(b), timeoutMs))]);
+  const dirR = await Promise.allSettled(bases.map((b) => getJSON(directoryUrl(b), timeoutMs)));
   const dirs = dirR.filter((r) => r.status === 'fulfilled' && Array.isArray(r.value?.stations));
-  if (rootR.status !== 'fulfilled' && !dirs.length) throw rootR.reason;
-  const root = rootR.status === 'fulfilled' ? rootR.value : {};
+  if (!dirs.length) throw dirR[0].reason;
   const list = [];
-  let local = 0;
-  const add = (s) => { if (s && !s.local && !list.some((x) => x.id === s.id)) list.push(s); else if (s?.local) local++; };
-  if (rootR.status === 'fulfilled') add(toStation(root, { primary: true }));
-  for (const raw of root.SWARM || []) if (raw && typeof raw === 'object') add(toStation(raw));
+  const add = (s) => { if (s && !list.some((x) => x.id === s.id)) list.push(s); };
   // Les modes de station (Forteresse, Village, Place) n'existent plus ; une vieille balise « forteresse » reste cachée.
   for (const d of dirs) for (const row of d.value.stations) if (row?.mode !== 'forteresse') add(fromDirectory(row));
   const noPosition = list.filter((s) => s.lat == null || s.lon == null).length;
   const swarms = dirs.map((d) => d.value.swarm_id).filter(Boolean);
-  return { stations: list, hidden: { local, noPosition }, generated: root.DATE || '', rootPlayers: root.PLAYERs || [], swarms };
+  return { stations: list, hidden: { local: 0, noPosition }, swarms };
 }
 
 /** Une station répond-elle ? Requête « no-cors » : aboutit si le serveur est joignable, quelle que soit sa politique CORS. */
 export async function isReachable(station, ms = 7000) {
   try {
-    await fetch(station.uspot, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(ms) });
+    await fetch(station.url, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(ms) });
     return true;
   } catch {
     return false;
   }
-}
-
-/** Complète une station avec son 12345.json publié sur IPNS (capacités détaillées). Silencieux en cas d'échec. */
-export async function enrichStation(station, ms = 12000) {
-  if (station.enriched || station.astroportd || !station.g1station) return station;
-  try {
-    const data = await getJSON(`${station.g1station.replace(/\/$/, '')}/12345.json`, ms);
-    const full = toStation({ ...data, uSPOT: data.uSPOT || station.uspot }, { primary: true });
-    if (full) Object.assign(station, { ...full, id: station.id, online: station.online, lat: full.lat ?? station.lat, lon: full.lon ?? station.lon, enriched: true });
-  } catch { /* on garde ce qu'on a */ }
-  return station;
 }
 
 // ---- Toutes les UPlanet : balises lues sur le relai ORIGIN ----
@@ -283,7 +194,7 @@ export function beaconRow(ev) {
   let lat = n('geo:lat'); let lon = n('geo:lon');
   if (lat === 0 && lon === 0) { lat = null; lon = null; } // 0/0 : position inconnue
   return {
-    station: g.station, name: g['station:name'] || `…${g.station.slice(-8)}`, url, join: url ? `${url}${astroportd ? '/register' : '/g1'}` : '',
+    station: g.station, name: g['station:name'] || `…${g.station.slice(-8)}`, url, join: url ? `${url}/register` : '',
     relay: /^wss:\/\/[\w.-]+(:\d+)?\/?$/.test(g.relay || '') ? g.relay : '', lat, lon, used, total,
     open: astroportd ? g['register:open'] === 'true' : total === 0 || used < total, astroportd,
     tier: (g['hw:tier'] || 'light').toLowerCase(), power: n('hw:power_score') || 0, gpu_gb: n('hw:gpu_vram_gb') || 0,
@@ -345,11 +256,11 @@ export async function loadConstellations(relays = originRelays(), ms = 10000) {
 /** Données d'affichage d'une UPlanet découverte (même forme que `loadStations`). */
 export function constellationData(group) {
   const stations = group.rows.map(fromDirectory).filter(Boolean);
-  return { stations, hidden: { local: 0, noPosition: stations.filter((s) => s.lat == null).length }, generated: '', rootPlayers: [], swarms: [group.swarm] };
+  return { stations, hidden: { local: 0, noPosition: stations.filter((s) => s.lat == null).length }, swarms: [group.swarm] };
 }
 
 /** Relai Nostr d'une station : celui de sa coopérative, sinon la station elle-même (le relai d'astroportd est sur son port web). */
-export const stationRelays = (st) => [st.relay, /^https:\/\//.test(st.uspot || '') ? st.uspot.replace(/^https/, 'wss').replace(/\/$/, '') : ''].filter(Boolean);
+export const stationRelays = (st) => [st.relay, /^https:\/\//.test(st.url || '') ? st.url.replace(/^https/, 'wss').replace(/\/$/, '') : ''].filter(Boolean);
 
 /** Charte d'une UPlanet : la configuration coopérative (kind 30800 `d=cooperative-config`) signée par sa clé `coop`, lue sur
  * le relai d'une de ses stations. { name, version, text } ; text null = charte type ; null = introuvable. */

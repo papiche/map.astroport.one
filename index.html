@@ -13,7 +13,7 @@
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:url" content="https://map.astroport.one/" />
   <meta property="og:title" content="UPlanet ẐEN démarre : possédons et utilisons en commun" />
-  <meta property="og:description" content="La carte des membres de la monnaie libre Ğ1 et des CoeurBox Astroport.ONE. Économie Ẑen (opex) et ẐEN (capex), logiciel libre AGPL. Embarquez." />
+  <meta property="og:description" content="La carte des membres de la monnaie libre Ğ1 et des CoeurBox Astroport.ONE. Un Internet entre amis, comptabilité en Ẑen, logiciel libre AGPL. Embarquez." />
   <meta property="og:image" content="https://map.astroport.one/assets/share.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -109,10 +109,6 @@
           </label>
         </div>
 
-        <label class="geo-toggle" id="layer-zencard-toggle" title="Titulaires d'une ZEN Card (ẐEN CAPEX), positions publiées par les stations à 0,01° près">
-          <input type="checkbox" id="layer-zencard" checked />
-          <span>Afficher les ZEN Cards <span id="layer-zencard-count" class="contact-count"></span></span>
-        </label>
 
         <div id="zen-lock" class="zen-lock" hidden>
           <p class="zen-lock-title">Le serveur Ẑen n'est pas encore ouvert</p>
@@ -166,7 +162,6 @@
           <li><i class="dot dot--station"></i>Station en ligne</li>
           <li><i class="dot dot--stationoff"></i>Station injoignable</li>
           <li><i class="dot dot--stationmesh"></i>Maillage P2P seulement</li>
-          <li><i class="dot dot--zencard"></i>ZEN Card</li>
         </ul>
         <button id="play-toggle" type="button" class="play-btn" aria-pressed="false"
                 title="Rejoue l'histoire : les comptes s'allument à leur apparition et s'éteignent à leur sortie de la toile de confiance">
@@ -189,10 +184,10 @@
       <button type="button" id="welcome-close" class="welcome-close" aria-label="Fermer la présentation et explorer la carte">×</button>
       <p class="welcome-kicker">UPlanet ẐEN démarre</p>
       <h2 id="welcome-title">Possédons et utilisons en commun</h2>
-      <p class="welcome-lead">Le réseau social et l'économie de la monnaie libre, hébergés chez leurs membres.</p>
+      <p class="welcome-lead">Un Internet relié entre amis : vos fichiers, vos messages et vos comptes, hébergés chez vous et chez vos proches.</p>
       <ul class="pillars">
-        <li><b>Ẑen · opex</b><span>ce que nous utilisons en commun</span></li>
-        <li><b>ẐEN · capex</b><span>ce que nous possédons en commun</span></li>
+        <li><b>Ẑen</b><span>la comptabilité commune, jetons des associations compris</span></li>
+        <li><b>MULTIPASS</b><span>votre identité et votre portefeuille, chez la station de votre choix</span></li>
         <li><b>AGPL-3.0</b><span>un bien commun numérique</span></li>
       </ul>
       <div class="welcome-goal" id="welcome-goal" hidden>
@@ -203,7 +198,7 @@
         <a id="welcome-cta" class="btn-cta" href="https://opencollective.com/monnaie-libre/contribute?utm_source=map.astroport.one&utm_medium=cta&utm_campaign=uplanet-zen" target="_blank" rel="noopener noreferrer">Embarquer</a>
         <a class="btn-ghost" href="./activites.html">Comprendre UPlanet ẐEN</a>
       </div>
-      <p class="welcome-foot"><button type="button" id="welcome-share" class="link-btn">Partager</button> · <button type="button" id="welcome-explore" class="link-btn">Explorer la carte</button> · <a class="link-btn" href="https://astroport.one" target="_blank" rel="noopener noreferrer">Astroport.ONE</a></p>
+      <p class="welcome-foot"><button type="button" id="welcome-share" class="link-btn">Partager</button> · <button type="button" id="welcome-explore" class="link-btn">Explorer la carte</button> · <a class="link-btn" href="https://astroport.one" target="_blank" rel="noopener noreferrer">astroportd</a></p>
     </aside>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

@@ -693,9 +693,6 @@ details.contact-group .contact-toggle { display: inline-flex; margin-right: 12px
 .detail-badge--mesh { background: rgba(140, 200, 255, 0.16); color: #8cc8ff; }
 #signet-count:empty { display: none; }
 
-.dot--zencard { background: #ffd166; }
-.result-card--zencard .result-badge { background: rgba(255, 209, 102, 0.18); color: #ffd166; }
-.detail-badge--zencard { background: rgba(255, 209, 102, 0.18); color: #ffd166; }
 .station-multipass { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px; }
 .station-multipass li { font-family: var(--font-mono); font-size: 0.68rem; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); color: var(--ink-dim); }
 .detail-note { margin: 10px 0 0; font-size: 0.75rem; color: var(--ink-dim); }

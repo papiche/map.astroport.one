@@ -3,7 +3,7 @@ import { fetchUpdatedProfiles, applyProfiles } from './live.js';
 import { SearchIndex } from './search.js';
 import { MapView, kindOf } from './map.js';
 import { TimelinePlayer, loadTimeline, attachTimeline, isActive } from './timeline.js';
-import { SERVERS, loadStations, isReachable, enrichStation, loadZenCards, loadMultipass, attachMultipass, loadConstellations, constellationData, loadCharter, stationRelays, DEFAULT_CHARTER_URL, ORIGIN_SWARM } from './stations.js';
+import { SERVERS, loadStations, isReachable, loadMultipass, attachMultipass, loadConstellations, constellationData, loadCharter, stationRelays, DEFAULT_CHARTER_URL, ORIGIN_SWARM } from './stations.js';
 import { loadCollective } from './collective.js';
 import { describeChannel, canonicalType, channelLabel, CHANNEL_GROUPS } from './channels.js';
 import { openCard } from './postcard.js';
@@ -134,7 +134,6 @@ function copyableRow(label, rawValue) {
 
 function renderDetail(entry) {
   if (entry.source === 'station') return renderStationDetail(entry);
-  if (entry.source === 'zencard') return renderZenCardDetail(entry);
   const parts = [];
 
   parts.push(`<span class="detail-badge detail-badge--${entry.source}">Membre Ğ1</span>`);
@@ -249,7 +248,7 @@ function ago(at) {
 
 const HEALTH = { healthy: 'saine', warning: 'à surveiller', critical: 'en difficulté' };
 
-/** Fiche d'une station Astroport.ONE : capacités et adresses publiques, sans donnée personnelle. */
+/** Fiche d'une station astroportd : capacités et adresses publiques, sans donnée personnelle. */
 function renderStationDetail(entry) {
   const parts = [];
   const status = entry.p2pOnly ? ['mesh', 'Maillage P2P'] : entry.online === false ? ['offline', 'Injoignable'] : entry.online ? ['online', 'En ligne'] : ['offline', 'État inconnu'];
@@ -269,23 +268,14 @@ function renderStationDetail(entry) {
   if (entry.cpuCores) rows.push(detailRow('Processeur', `${entry.cpuCores} cœurs`));
   if (entry.ramGb) rows.push(detailRow('Mémoire', `${fmtInt(Math.round(entry.ramGb))} Go`));
   if (entry.diskGb) rows.push(detailRow('Disque libre', `${fmtInt(Math.round(entry.diskGb))} Go`));
-  if (entry.astroportd) {
+  {
     rows.push(detailRow('Places MULTIPASS', entry.nostrSlots ? `${fmtInt(entry.used)} prises sur ${fmtInt(entry.nostrSlots)}` : `${fmtInt(entry.used)} prises, sans limite annoncée`));
     rows.push(detailRow('Inscriptions', entry.open ? 'ouvertes' : 'complètes pour le moment'));
     if (entry.price != null) rows.push(detailRow('Loyer MULTIPASS', entry.price > 0 ? `${String(entry.price).replace('.', ',')} Ẑen par semaine` : 'gratuit'));
-  } else {
-    rows.push(detailRow('Places MULTIPASS', fmtInt(entry.nostrSlots)));
-    rows.push(detailRow('Places ZenCard', fmtInt(entry.zcSlots)));
   }
   if (entry.paf) rows.push(detailRow('PAF', `${fmtInt(entry.paf)} Ẑen par semaine`));
   const mpOnRelay = entry.multipassNpubs?.length || 0;
-  if (mpOnRelay || entry.multipass) {
-    const shown = mpOnRelay || entry.multipass;
-    const note = mpOnRelay && entry.multipass && mpOnRelay !== entry.multipass ? ` (la station en annonce ${fmtInt(entry.multipass)})` : '';
-    rows.push(detailRow('MULTIPASS hébergés', `${fmtInt(shown)}${note}`));
-  }
-  if (entry.zencards) rows.push(detailRow('ZenCards hébergées', fmtInt(entry.zencards)));
-  if (entry.uptime) rows.push(detailRow('Disponibilité', escapeHTML(entry.uptime)));
+  if (mpOnRelay) rows.push(detailRow('MULTIPASS hébergés', fmtInt(mpOnRelay)));
   parts.push(`<div class="detail-section">${rows.join('')}</div>`);
   if (entry.multipassNpubs?.length) {
     const chips = entry.multipassNpubs.slice(0, 12).map((n) => `<li>${escapeHTML(n.slice(0, 9))}…${escapeHTML(n.slice(-4))}</li>`).join('');
@@ -294,18 +284,17 @@ function renderStationDetail(entry) {
     parts.push('<p class="detail-note">Les MULTIPASS sont rattachés à leur station, pas à un lieu : leur ville publiée est celle de l\'adresse IP de la station.</p>');
   }
 
-  // Un seul appel à l'action : créer son MULTIPASS sur cette station (/register pour astroportd, /g1 pour un UPassport historique)
+  // Un seul appel à l'action : créer son MULTIPASS sur cette station (/register sur toute station)
   const safeUrl = (u) => (/^https:\/\//.test(u) ? u.replace(/\/$/, '') : null);
-  const base = safeUrl(entry.uspot);
-  const joinUrl = entry.astroportd ? safeUrl(entry.join) : base && `${base}/g1`;
-  if (joinUrl && !(entry.astroportd && !entry.open)) {
+  const joinUrl = safeUrl(entry.join);
+  if (joinUrl && entry.open !== false) {
     parts.push(`<div class="detail-section detail-cta">
       <a class="msg-btn msg-btn--primary msg-btn--wide" href="${escapeHTML(joinUrl)}" target="_blank" rel="noopener noreferrer">MULTIPASS</a>
       <p class="detail-note">Créez votre identité sur cette CoeurBox. Votre courriel n'est que le marqueur de votre clé publique.</p>
     </div>`);
   } else if (entry.p2pOnly) {
     parts.push('<div class="detail-section detail-cta"><p class="detail-note">Cette station n\'a pas d\'adresse web : les autres stations de son UPlanet la joignent par leur maillage P2P. On ne peut pas s\'y inscrire depuis la carte ; choisissez une station qui a une adresse.</p></div>');
-  } else if (entry.astroportd && !entry.open) {
+  } else if (entry.open === false) {
     parts.push('<div class="detail-section detail-cta"><p class="detail-note">Cette station n\'a plus de place pour le moment. Choisissez-en une autre sur la carte, ou revenez plus tard.</p></div>');
   }
 
@@ -316,8 +305,8 @@ function renderStationDetail(entry) {
 
   const tech = [];
   if (entry.relay) tech.push(copyableRow('Relais Nostr', entry.relay));
-  if (entry.ipfsnodeid && !entry.ipfsnodeid.startsWith('http')) tech.push(copyableRow(entry.astroportd ? 'Identifiant de la station' : 'Nœud IPFS', entry.ipfsnodeid));
-  if (entry.lat != null && entry.lon != null) tech.push(copyableRow(entry.astroportd ? 'Coordonnées (à ≈ 1 km)' : 'Coordonnées', `${entry.lat}, ${entry.lon}`));
+  if (entry.ipfsnodeid && !entry.ipfsnodeid.startsWith('http')) tech.push(copyableRow('Identifiant de la station', entry.ipfsnodeid));
+  if (entry.lat != null && entry.lon != null) tech.push(copyableRow('Coordonnées (à ≈ 1 km)', `${entry.lat}, ${entry.lon}`));
   if (tech.length) parts.push(`<div class="detail-section detail-section--tech">${tech.join('')}</div>`);
   openDetail(parts);
   const charter = document.getElementById('charter');
@@ -332,22 +321,6 @@ function renderStationDetail(entry) {
     const a = document.createElement('a'); a.href = DEFAULT_CHARTER_URL; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'lire la charte UPlanet';
     box.append(a);
   });
-}
-
-/** Fiche d'une ZEN Card (ẐEN CAPEX) : identifiant Nostr, station d'accueil, position approximative. Rien de personnel. */
-function renderZenCardDetail(entry) {
-  const parts = [];
-  parts.push('<span class="detail-badge detail-badge--zencard">ZEN Card · ẐEN CAPEX</span>');
-  parts.push(`<h2 class="detail-title">${escapeHTML(entry.title)}</h2>`);
-  const rows = [];
-  if (entry.stationName) rows.push(detailRow('Station d\'accueil', escapeHTML(entry.stationName)));
-  if (entry.lat != null) rows.push(detailRow('Position', 'approximative, à 0,01° près (≈ 1 km)'));
-  parts.push(`<div class="detail-section">${rows.join('')}</div>`);
-  parts.push(`<div class="detail-section"><div class="channel-list"><a class="msg-btn msg-btn--primary" href="https://njump.me/${escapeHTML(entry.npub)}" target="_blank" rel="noopener noreferrer">Profil Nostr</a></div></div>`);
-  const tech = [copyableRow('Identifiant Nostr', entry.npub)];
-  if (entry.lat != null) tech.push(copyableRow('Coordonnées', `${entry.lat}, ${entry.lon}`));
-  parts.push(`<div class="detail-section detail-section--tech">${tech.join('')}</div>`);
-  openDetail(parts);
 }
 
 function openDetail(parts) {
@@ -431,7 +404,7 @@ async function main() {
 
   // Frise : quand elle est ouverte, la carte n'affiche que les comptes membres à la date courante.
   const tl = { on: false, t: 0 };
-  let mode = 'people'; // 'people' (membres Ğ1) ou 'stations' (stations Astroport.ONE)
+  let mode = 'people'; // 'people' (membres Ğ1) ou 'stations' (stations astroportd)
   let lastResults = [];
   const mapList = (results) => {
     const list = state.geoOnly ? results : results.filter((e) => e.lat != null);
@@ -575,7 +548,7 @@ async function main() {
     onExit: () => { tl.on = false; mapView.setEntries(mapList(lastResults)); },
   });
 
-  // ---- Mode « stations » : stations Astroport.ONE, ZEN Cards, et MULTIPASS rattachés aux stations ----
+  // ---- Mode « stations » : stations astroportd et MULTIPASS rattachés aux stations ----
   const byId = (id) => document.getElementById(id);
   const serverState = new Map(); // id -> { status: 'checking' | 'ok' | 'ko', data, error, at }
   let serverId = 'origin';
@@ -629,7 +602,7 @@ async function main() {
     for (const g of groups) {
       // Une UPlanet déjà servie par un serveur historique (même swarm_id) y ajoute ses stations ouvertes.
       const host = SERVERS.find((srv) => serverState.get(srv.id)?.data?.swarms?.includes(g.swarm));
-      // ORIGIN dont le serveur historique (`u.copylaradio.com`) ne répond pas : ses balises remplissent l'entrée ORIGIN.
+      // ORIGIN dont l'annuaire ne répond pas : ses balises remplissent l'entrée ORIGIN.
       if (!host && g.swarm === ORIGIN_SWARM && serverState.get('origin')?.status !== 'ok') {
         serverState.set('origin', { status: 'ok', data: constellationData(g), at: Date.now() });
         continue;
@@ -682,10 +655,7 @@ async function main() {
     if (force || !discovered.length) { await discoverConstellations(); renderServerStates(); }
   }
 
-  const stationEntries = (data) => [
-    ...data.stations.filter((st) => st.lat != null),
-    ...(byId('layer-zencard').checked ? (data.zencards || []).filter((z) => z.lat != null) : []),
-  ];
+  const stationEntries = (data) => data.stations.filter((st) => st.lat != null);
 
   // Position du visiteur (gardée dans le navigateur, jamais envoyée) : sert seulement à classer les stations par distance.
   let userPos = null;
@@ -707,9 +677,9 @@ async function main() {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `result-card result-card--${kindOf(st)}`;
-      const mp = st.multipassNpubs?.length || st.multipass || 0;
+      const mp = st.multipassNpubs?.length || 0;
       const d = distOf(st);
-      const meta = [d !== null ? `à ${d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)} km` : '', st.city, st.tierLabel, st.astroportd && st.open === false ? 'complète' : '', st.p2pOnly ? `maillage P2P seulement${st.seenAt ? `, vue ${ago(st.seenAt)}` : ''}` : st.online === false ? 'injoignable' : st.online ? 'en ligne' : 'vérification…', mp ? `${mp} MULTIPASS` : '', st.lat == null ? 'position inconnue' : '']
+      const meta = [d !== null ? `à ${d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)} km` : '', st.city, st.tierLabel, st.open === false ? 'complète' : '', st.p2pOnly ? `maillage P2P seulement${st.seenAt ? `, vue ${ago(st.seenAt)}` : ''}` : st.online === false ? 'injoignable' : st.online ? 'en ligne' : 'vérification…', mp ? `${mp} MULTIPASS` : '', st.lat == null ? 'position inconnue' : '']
         .filter(Boolean).join(' · ');
       card.innerHTML = `<span class="result-badge">♥</span><span class="result-body"><span class="result-title">${escapeHTML(st.title)}</span><span class="result-meta">${escapeHTML(meta)}</span></span>`;
       card.addEventListener('click', () => selectEntry(st));
@@ -723,14 +693,12 @@ async function main() {
     if (fit) mapView.fitEntries(data.stations.filter((st) => st.lat != null));
     renderStationList(data);
     const online = data.stations.filter((st) => st.online === true).length;
-    const zc = data.zencards || [];
     const notes = [];
     if (data.hidden.local) notes.push(`${data.hidden.local} locale${data.hidden.local > 1 ? 's' : ''} non affichée${data.hidden.local > 1 ? 's' : ''}`);
     const mesh = data.stations.filter((st) => st.p2pOnly).length;
     if (mesh) notes.push(`${mesh} par le maillage seulement`);
     if (data.hidden.noPosition) notes.push(`${data.hidden.noPosition} sans position`);
     els.stationsStatus.textContent = `${data.stations.length} stations · ${online} en ligne${notes.length ? ` · ${notes.join(' · ')}` : ''}`;
-    byId('layer-zencard-count').textContent = data.zencards ? `(${zc.filter((z) => z.lat != null).length} sur la carte${zc.length > zc.filter((z) => z.lat != null).length ? `, ${zc.length - zc.filter((z) => z.lat != null).length} sans position` : ''})` : '(chargement…)';
   }
 
   byId('stations-near').addEventListener('click', () => {
@@ -757,13 +725,10 @@ async function main() {
     renderStationsView(data, { fit: true });
     closeDetail();
 
-    // En arrière-plan : joignabilité et capacités des stations, ZEN Cards, MULTIPASS. Chaque étape rafraîchit la vue.
+    // En arrière-plan : joignabilité et capacités des stations, MULTIPASS. Chaque étape rafraîchit la vue.
     const refreshView = () => { if (token === viewToken && mode === 'stations') renderStationsView(data); };
     await Promise.all(data.stations.map(async (s) => { if (s.online === null) s.online = await isReachable(s); }));
     refreshView();
-    await Promise.all(data.stations.map((s) => enrichStation(s)));
-    refreshView();
-    if (!data.zencards) { data.zencards = await loadZenCards(data.stations, { rootPlayers: data.rootPlayers }); refreshView(); }
     if (!data.multipassDone) {
       const relay = data.stations[0]?.relay;
       if (relay) { data.orphans = attachMultipass(data.stations, await loadMultipass(relay)); }
@@ -787,7 +752,7 @@ async function main() {
     byId('play-toggle').hidden = stations;
     byId('legend-people').hidden = stations;
     byId('legend-stations').hidden = !stations;
-    els.subtitle.textContent = stations ? 'CoeurBox Astroport.ONE et ZEN Cards' : 'Membres Ğ1, géolocalisés';
+    els.subtitle.textContent = stations ? 'CoeurBox Astroport.ONE' : 'Membres Ğ1, géolocalisés';
     closeDetail();
     if (stations) {
       player.exit();
@@ -817,12 +782,8 @@ async function main() {
   byId('stations-refresh').addEventListener('click', async () => {
     await probeServers(true);
     const data = serverState.get(serverId)?.data;
-    if (data) { for (const k of ['zencards', 'multipassDone']) delete data[k]; }
+    if (data) { for (const k of ['multipassDone']) delete data[k]; }
     await showServer(serverId);
-  });
-  byId('layer-zencard').addEventListener('change', () => {
-    const data = serverState.get(serverId)?.data;
-    if (data && mode === 'stations') renderStationsView(data);
   });
 
   els.detailClose.addEventListener('click', closeDetail);

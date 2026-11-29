@@ -94,7 +94,7 @@ export function cardHTML(o) {
   const qr = qrSvg(o.qrUrl);
   const shown = String(o.qrUrl || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
   const note = shown === 'g1sms.fr'
-    ? `<b>Ğ1FabLab</b><br>g1sms.fr<br>${o.invite ? 'bientôt : coracle.copylaradio.com' : 'monnaie libre, cloud chez vous'}`
+    ? `<b>Ğ1FabLab</b><br>g1sms.fr<br>${o.invite ? 'un Internet entre amis, chez vous' : 'monnaie libre, cloud chez vous'}`
     : esc(shown);
   const qrBlock = qr ? `<div class="qrnote">${note}</div><div class="qr">${qr}</div>` : '';
   return `

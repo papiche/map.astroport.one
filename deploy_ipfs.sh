@@ -7,11 +7,8 @@ HERE="$(pwd)"
 
 OVH_ZONE="${OVH_ZONE:-astroport.one}"
 DNSLINK_SUB="${DNSLINK_SUB:-map}"
-# DNSLink : le plugin astroportd « dnslink » (commande ovh-me) fait la mise à jour ; l'ancien ovh.me.sh d'Astroport.ONE
-# ne sert plus que de repli, et aux deux contrôles facultatifs (TTL, CNAME) qui appellent directement l'API OVH.
+# DNSLink : le plugin astroportd « dnslink » (commande ovh-me) publie le TXT _dnslink et crée le CNAME du nom.
 OVH_ME="${OVH_ME:-$(command -v ovh-me 2>/dev/null || true)}"
-OVH_SH="${OVH_SH:-$HOME/.zen/Astroport.ONE/admin/system/ovh.me.sh}"
-[ -x "$OVH_SH" ] || OVH_SH="$HERE/../Astroport.ONE/admin/system/ovh.me.sh"
 LOG_FILE="${LOG_FILE:-$HERE/deploy_ipfs.log}"
 SITE_FILES=(index.html activites.html assets LICENSE README.md g1.json timeline.json collective.json css js vendor models vectors.bin vectors.ids.txt vectors.meta.json)
 SWARM_DIR="${SWARM_DIR:-$HOME/.zen/tmp/swarm}"
@@ -22,7 +19,6 @@ DNS=true
 PROPAGATE=true
 HOST=true
 FORCE_DNS=false
-DNSLINK_TTL="${DNSLINK_TTL:-60}"
 REFRESH=true
 VECTORS=true
 TIMELINE=true
@@ -59,10 +55,8 @@ Variables d'environnement:
   DNSLINK_SUB    sous-domaine DNSLink   (défaut: map, actuel: ${DNSLINK_SUB})
   OVH_ME         commande ovh-me du plugin dnslink (actuel: ${OVH_ME:-absente})
   OVH_COOP       coopérative dont on utilise la clé OVH (si la station en a plusieurs)
-  OVH_SH         ancien ovh.me.sh, repli  (actuel: ${OVH_SH})
   LOG_FILE       fichier de journal     (actuel: ${LOG_FILE})
   SWARM_DIR      dossier des stations   (actuel: ${SWARM_DIR})
-  DNSLINK_TTL    durée de cache de l'enregistrement DNSLink, en s (défaut 60 ; 0 = ne pas y toucher)
   CONNECT_TIMEOUT    délai de connexion curl, en s            (actuel: ${CONNECT_TIMEOUT})
   PROPAGATE_TIMEOUT  délai max d'une requête curl, en s       (actuel: ${PROPAGATE_TIMEOUT})
   STATION_TIMEOUT    délai max total par station, en s        (actuel: ${STATION_TIMEOUT})
@@ -102,17 +96,15 @@ par une erreur 5xx à une requête est abandonnée sans tester les autres
 fichiers. URL interrogées: <myIPFS>/ipfs/<CID>/<fichier>, un par fichier du site.
 
 Identifiants OVH: lus dans Nostr (Kind 30800) par le plugin dnslink (commande ovh-me ;
-installation : ~/.zen/astroportd-plugins/install-plugins.sh dnslink), à défaut par l'ancien ovh.me.sh. Rien n'est stocké dans ce dépôt, rien n'est journalisé.
+installation : ~/.zen/astroportd-plugins/install-plugins.sh dnslink). Rien n'est stocké dans ce dépôt, rien n'est journalisé.
 
 CNAME: un TXT explicite _dnslink.<sub> fait de <sub> un nom existant, le joker
 *.<zone> ne le couvre plus et <sub>.<zone> cesse de résoudre. Après la mise à jour
-du DNSLink, le script vérifie que <sub>.<zone> résout et, sinon, crée via l'API OVH
-(identifiants Nostr) un CNAME <sub> -> <zone>. Idempotent : rien n'est modifié si
-l'hôte résout déjà ou si un enregistrement <sub> existe. --no-host désactive l'étape.
+du DNSLink, le script appelle « ovh-me host <sub> » : le plugin crée un CNAME <sub> -> <zone>
+sauf s'il existe déjà un enregistrement A, AAAA ou CNAME de ce nom. Idempotent.
+--no-host désactive l'étape.
 
-TTL: OVH crée l'enregistrement avec la durée de cache par défaut de la zone (3600 s), pendant
-laquelle les passerelles gardent l'ancienne version. Le script ramène donc le TTL de
-_dnslink.<sub> à DNSLINK_TTL (60 s par défaut) après chaque mise à jour. Idempotent.
+TTL: le plugin écrit le TXT avec un TTL de 0 : une nouvelle version est visible tout de suite.
 
 Journal: chaque exécution est ajoutée à ${LOG_FILE}.
 Codes de sortie: 0 succès, 1 erreur (voir le journal).
@@ -228,50 +220,11 @@ PY
     log INFO "Propagation: $good/${#gws[@]} station(s) sert la nouvelle version"
 }
 
-# Crée le CNAME <sub>.<zone> -> <zone> s'il manque (voir l'aide).
+# Crée le CNAME <sub>.<zone> -> <zone> s'il manque (plugin dnslink : ovh-me host). Le TTL est celui d'ovh-me (0 : visible tout de suite).
 ensure_host() {
-    local fqdn="$DNSLINK_SUB.$OVH_ZONE" ns cur id resp
-    ns=$(dig +short NS "$OVH_ZONE" | head -1 || true)
-    [ -n "$ns" ] || { log WARN "CNAME non vérifié (dig/NS indisponible)"; return 0; }
-
-    # Fonctions OVH (_load_credentials, _ovh_api) de ovh.me.sh, sans son dispatch
-    [ -x "$OVH_SH" ] || { log WARN "ovh.me.sh absent : CNAME $fqdn non vérifié (à contrôler : dig +short $fqdn)"; return 0; }
-    # shellcheck source=/dev/null
-    source <(sed '/^# ── Dispatch/,$d' "$OVH_SH")
-    _load_credentials || { log WARN "Identifiants OVH indisponibles: $fqdn non vérifié"; return 0; }
-
-    # Un enregistrement du même nom (A, AAAA ou CNAME) interdit d'en ajouter un autre
-    for t in A AAAA CNAME; do
-        id=$(_ovh_api GET "/domain/zone/$OVH_ZONE/record?fieldType=$t&subDomain=$DNSLINK_SUB" | tr -d '[] \n\r')
-        if [[ "$id" =~ ^[0-9]+ ]]; then log INFO "Enregistrement $t $fqdn déjà déclaré (id ${id%%,*})"; return 0; fi
-    done
-    cur=$(dig +short A "$fqdn" "@$ns" | grep -E '^[0-9.]+$' | head -1 || true)
-    if [ -n "$cur" ]; then log INFO "Hôte $fqdn résout déjà ($cur)"; return 0; fi
-
-    log INFO "Création du CNAME $fqdn -> $OVH_ZONE."
-    resp=$(_ovh_api POST "/domain/zone/$OVH_ZONE/record" "{\"fieldType\":\"CNAME\",\"subDomain\":\"$DNSLINK_SUB\",\"target\":\"$OVH_ZONE.\",\"ttl\":0}")
-    if printf '%s' "$resp" | grep -q '"message"'; then die "OVH a refusé le CNAME: $resp"; fi
-    _ovh_api POST "/domain/zone/$OVH_ZONE/refresh" > /dev/null
-    log INFO "CNAME créé: $fqdn -> $OVH_ZONE."
-}
-
-# Ramène le TTL de _dnslink.<sub> à DNSLINK_TTL : sinon les passerelles gardent l'ancien CID jusqu'à 1 h.
-ensure_ttl() {
-    [ "$DNSLINK_TTL" -gt 0 ] 2>/dev/null || { log INFO "TTL du DNSLink non modifié (DNSLINK_TTL=$DNSLINK_TTL)"; return 0; }
-    [ -x "$OVH_SH" ] || { log INFO "TTL du DNSLink laissé tel que ovh-me l'écrit (0 : visible tout de suite)"; return 0; }
-    # shellcheck source=/dev/null
-    source <(sed '/^# ── Dispatch/,$d' "$OVH_SH")
-    _load_credentials || { log WARN "Identifiants OVH indisponibles : TTL non vérifié"; return 0; }
-    local sub="_dnslink.$DNSLINK_SUB" id rec ttl resp
-    id=$(_ovh_api GET "/domain/zone/$OVH_ZONE/record?fieldType=TXT&subDomain=$sub" | tr -d '[] \n\r'); id=${id%%,*}
-    [[ "$id" =~ ^[0-9]+$ ]] || { log WARN "Enregistrement $sub introuvable : TTL non modifié"; return 0; }
-    rec=$(_ovh_api GET "/domain/zone/$OVH_ZONE/record/$id")
-    ttl=$(printf '%s' "$rec" | grep -o '"ttl":[0-9]*' | cut -d: -f2)
-    if [ "$ttl" = "$DNSLINK_TTL" ]; then log INFO "TTL de $sub déjà à ${DNSLINK_TTL} s"; return 0; fi
-    resp=$(_ovh_api PUT "/domain/zone/$OVH_ZONE/record/$id" "{\"ttl\":$DNSLINK_TTL}")
-    if printf '%s' "$resp" | grep -q '"message"'; then log WARN "OVH a refusé le changement de TTL : $resp"; return 0; fi
-    _ovh_api POST "/domain/zone/$OVH_ZONE/refresh" > /dev/null
-    log INFO "TTL de $sub : ${ttl:-?} s -> ${DNSLINK_TTL} s"
+    local ME_ARGS=(); [ -z "${OVH_COOP:-}" ] || ME_ARGS=(--coop "$OVH_COOP")
+    "$OVH_ME" ${ME_ARGS[@]+"${ME_ARGS[@]}"} host "$DNSLINK_SUB" 2>&1 | tee >(detail) | while IFS= read -r l; do log INFO "ovh-me: $l"; done
+    [ "${PIPESTATUS[0]}" -eq 0 ] || log WARN "CNAME $DNSLINK_SUB.$OVH_ZONE non vérifié (voir $LOG_FILE, -v)"
 }
 
 START=$SECONDS
@@ -396,21 +349,13 @@ if [ "$DNS" = false ]; then
     exit 0
 fi
 
-if [ -n "$OVH_ME" ]; then
-    log INFO "DNSLink: _dnslink.$DNSLINK_SUB.$OVH_ZONE -> /ipfs/$CID (plugin dnslink : ovh-me)"
-    T=$SECONDS
-    ME_ARGS=(); [ -z "${OVH_COOP:-}" ] || ME_ARGS=(--coop "$OVH_COOP")
-    "$OVH_ME" ${ME_ARGS[@]+"${ME_ARGS[@]}"} upsert "$DNSLINK_SUB" "$CID" 2>&1 | tee >(detail) | while IFS= read -r l; do log INFO "ovh-me: $l"; done
-    [ "${PIPESTATUS[0]}" -eq 0 ] || die "ovh-me a échoué (voir $LOG_FILE, relancer avec -v ; plusieurs coopératives : OVH_COOP=NOM)"
-else
-    [ -x "$OVH_SH" ] || die "ni ovh-me ni ovh.me.sh : installez le plugin (~/.zen/astroportd-plugins/install-plugins.sh dnslink), puis relancez (à la main : ovh-me upsert $DNSLINK_SUB $CID)"
-    log INFO "DNSLink: _dnslink.$DNSLINK_SUB.$OVH_ZONE -> /ipfs/$CID (ancien ovh.me.sh, identifiants Nostr Kind 30800)"
-    T=$SECONDS
-    "$OVH_SH" upsert "$DNSLINK_SUB" "$CID" "$OVH_ZONE" 2>&1 | tee >(detail) | grep -E '^(OK|ERROR|SKIP)' | while IFS= read -r l; do log INFO "ovh: $l"; done
-    [ "${PIPESTATUS[0]}" -eq 0 ] || die "ovh.me.sh a échoué (voir $LOG_FILE, relancer avec -v)"
-fi
+[ -n "$OVH_ME" ] || die "ovh-me introuvable : installez le plugin (~/.zen/astroportd-plugins/install-plugins.sh dnslink), puis relancez (à la main : ovh-me upsert $DNSLINK_SUB $CID)"
+log INFO "DNSLink: _dnslink.$DNSLINK_SUB.$OVH_ZONE -> /ipfs/$CID (plugin dnslink : ovh-me)"
+T=$SECONDS
+ME_ARGS=(); [ -z "${OVH_COOP:-}" ] || ME_ARGS=(--coop "$OVH_COOP")
+"$OVH_ME" ${ME_ARGS[@]+"${ME_ARGS[@]}"} upsert "$DNSLINK_SUB" "$CID" 2>&1 | tee >(detail) | while IFS= read -r l; do log INFO "ovh-me: $l"; done
+[ "${PIPESTATUS[0]}" -eq 0 ] || die "ovh-me a échoué (voir $LOG_FILE, relancer avec -v ; plusieurs coopératives : OVH_COOP=NOM)"
 log INFO "Mise à jour OVH en $((SECONDS - T)) s"
-ensure_ttl
 if [ "$HOST" = true ]; then ensure_host; else log WARN "CNAME non vérifié (--no-host)"; fi
 
 NS=$(dig +short NS "$OVH_ZONE" | head -1 || true)
