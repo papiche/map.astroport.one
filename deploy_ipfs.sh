@@ -11,7 +11,8 @@ DNSLINK_SUB="${DNSLINK_SUB:-map}"
 OVH_ME="${OVH_ME:-$(command -v ovh-me 2>/dev/null || true)}"
 LOG_FILE="${LOG_FILE:-$HERE/deploy_ipfs.log}"
 SITE_FILES=(index.html activites.html assets LICENSE README.md g1.json timeline.json collective.json css js vendor models vectors.bin vectors.ids.txt vectors.meta.json)
-SWARM_DIR="${SWARM_DIR:-$HOME/.zen/tmp/swarm}"
+# Annuaires de stations astroportd (GET /api/v1/stations), séparés par des espaces
+STATION_SEEDS="${STATION_SEEDS:-https://qo-op.com https://relay.copylaradio.com}"
 CONNECT_TIMEOUT="${CONNECT_TIMEOUT:-8}"
 PROPAGATE_TIMEOUT="${PROPAGATE_TIMEOUT:-180}"
 STATION_TIMEOUT="${STATION_TIMEOUT:-900}"
@@ -56,7 +57,7 @@ Variables d'environnement:
   OVH_ME         commande ovh-me du plugin dnslink (actuel: ${OVH_ME:-absente})
   OVH_COOP       coopérative dont on utilise la clé OVH (si la station en a plusieurs)
   LOG_FILE       fichier de journal     (actuel: ${LOG_FILE})
-  SWARM_DIR      dossier des stations   (actuel: ${SWARM_DIR})
+  STATION_SEEDS  stations dont on lit l'annuaire /api/v1/stations (actuel: ${STATION_SEEDS})
   CONNECT_TIMEOUT    délai de connexion curl, en s            (actuel: ${CONNECT_TIMEOUT})
   PROPAGATE_TIMEOUT  délai max d'une requête curl, en s       (actuel: ${PROPAGATE_TIMEOUT})
   STATION_TIMEOUT    délai max total par station, en s        (actuel: ${STATION_TIMEOUT})
@@ -85,15 +86,15 @@ modèle qu'à la première recherche sémantique. --no-vectors saute l'étape.
 
 Propagation: le CID n'est pas joignable depuis les passerelles publiques (ipfs.io),
 seules les stations de la constellation le servent. Après l'ipfs add, le script lit
-\$SWARM_DIR/*/12345.json, relève la passerelle de chaque station (champ myIPFS) et
-demande chaque fichier du site à travers elle. Chaque passerelle va alors chercher
+l'annuaire /api/v1/stations de \$STATION_SEEDS, relève l'adresse de chaque station astroportd et
+demande chaque fichier du site à travers sa passerelle /ipfs/. Chaque passerelle va alors chercher
 les blocs sur ce nœud, la nouvelle version est donc disponible sur toute la
 constellation. Les stations sont interrogées en parallèle, un échec n'arrête pas
 le déploiement (avertissement dans le journal). Si aucune station ne sert le nouveau
 CID, le DNSLink n'est pas modifié (l'ancienne version reste en ligne) et le script
 s'arrête en erreur, sauf avec --force-dns. Une station qui ne répond pas ou répond
 par une erreur 5xx à une requête est abandonnée sans tester les autres
-fichiers. URL interrogées: <myIPFS>/ipfs/<CID>/<fichier>, un par fichier du site.
+fichiers. URL interrogées: <station>/ipfs/<CID>/<fichier>, un par fichier du site.
 
 Identifiants OVH: lus dans Nostr (Kind 30800) par le plugin dnslink (commande ovh-me ;
 installation : ~/.zen/astroportd-plugins/install-plugins.sh dnslink). Rien n'est stocké dans ce dépôt, rien n'est journalisé.
@@ -150,37 +151,33 @@ trap 'die "Erreur à la ligne $LINENO"' ERR
 STAGE=""
 trap '[ -n "$STAGE" ] && rm -rf "$STAGE"' EXIT
 
-# Demande chaque fichier du CID à la passerelle de chaque autre station : la passerelle
-# récupère les blocs sur ce nœud (bitswap) et les garde en cache. Parallèle par station.
+# Demande chaque fichier du CID à la passerelle /ipfs/ de chaque station astroportd : la station
+# récupère les blocs sur ce nœud et les garde en cache. Les stations viennent de l'annuaire
+# `GET /api/v1/stations` (balises 30850) lu sur STATION_SEEDS. Parallèle par station.
 propagate() {
-    local cid="$1" me files gws=() names=() f json gw host id src
-    if [ ! -d "$SWARM_DIR" ]; then log WARN "Propagation ignorée: $SWARM_DIR introuvable"; return 0; fi
+    local cid="$1" files gws=() names=() seed rows url host
     command -v curl >/dev/null || { log WARN "Propagation ignorée: curl introuvable"; return 0; }
-    me=$(ipfs id -f='<id>' 2>/dev/null || true)
     files=$(cd "$STAGE" && find . -type f | sed 's|^\./||' | sort)
 
-    for f in "$SWARM_DIR"/*/12345.json; do
-        [ -f "$f" ] || continue
-        json=$(python3 -I - "$f" <<'PY' 2>/dev/null || true
-import json, sys
-d = json.load(open(sys.argv[1]))
-print("\x1f".join(str(d.get(k) or "") for k in ("myIPFS", "hostname", "ipfsnodeid", "_source")))
-PY
-)
-        # Séparateur \x1F : avec des espaces, un myIPFS vide décalait les champs (hostname pris pour la passerelle)
-        IFS=$'\x1f' read -r gw host id src <<< "$json"
-        if [ -z "$gw" ]; then
-            if [ "$src" = "astroportd" ]; then
-                log INFO "Station ${host:-$id}: carte astroportd (maillage P2P), pas de passerelle Kubo, ignorée"
-            else
-                log WARN "Station $(basename "$(dirname "$f")"): pas de myIPFS dans 12345.json"
-            fi
-            continue
-        fi
-        [ "$id" = "$me" ] && { log INFO "Station $host: c'est ce nœud, ignorée"; continue; }
-        gws+=("${gw%/}"); names+=("${host:-$id}")
+    rows=""
+    for seed in $STATION_SEEDS; do
+        rows+=$(curl -sfL --connect-timeout "$CONNECT_TIMEOUT" --max-time 20 "${seed%/}/api/v1/stations" 2>/dev/null \
+            | python3 -I -c '
+import json, re, sys
+try: d = json.load(sys.stdin)
+except Exception: sys.exit(0)
+for s in d.get("stations", []):
+    u = s.get("url") or ""
+    if re.match(r"^https://[\w.-]+(:\d+)?/?$", u) and not re.search(r"localhost|127\.0\.0\.1|0\.0\.0\.0", u):
+        print(u.rstrip("/") + "\x1f" + (s.get("name") or s.get("station") or u))
+' 2>/dev/null || true)$'\n'
     done
-    [ "${#gws[@]}" -gt 0 ] || { log WARN "Propagation: aucune station trouvée dans $SWARM_DIR"; return 0; }
+    while IFS=$'\x1f' read -r url host; do
+        [ -n "$url" ] || continue
+        case " ${gws[*]} " in *" $url "*) continue ;; esac
+        gws+=("$url"); names+=("$host")
+    done < <(printf '%s' "$rows" | sort -u)
+    [ "${#gws[@]}" -gt 0 ] || { log WARN "Propagation: aucune station dans l'annuaire de: $STATION_SEEDS"; return 0; }
     log INFO "Propagation vers ${#gws[@]} station(s) (connexion ${CONNECT_TIMEOUT} s, requête ${PROPAGATE_TIMEOUT} s, station ${STATION_TIMEOUT} s):"
     for i in "${!gws[@]}"; do log INFO "  ${names[$i]}: ${gws[$i]}/ipfs/$cid/<fichier> ($(printf '%s\n' "$files" | wc -l) fichiers)"; done
 
