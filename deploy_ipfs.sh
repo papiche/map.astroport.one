@@ -12,7 +12,7 @@ OVH_ME="${OVH_ME:-$(command -v ovh-me 2>/dev/null || true)}"
 LOG_FILE="${LOG_FILE:-$HERE/deploy_ipfs.log}"
 SITE_FILES=(index.html activites.html assets LICENSE README.md g1.json timeline.json collective.json css js vendor models vectors.bin vectors.ids.txt vectors.meta.json)
 # Annuaires de stations astroportd (GET /api/v1/stations), séparés par des espaces
-STATION_SEEDS="${STATION_SEEDS:-https://qo-op.com https://relay.copylaradio.com}"
+STATION_SEEDS="${STATION_SEEDS:-https://qo-op.com https://relay.qo-op.com}"
 CONNECT_TIMEOUT="${CONNECT_TIMEOUT:-8}"
 PROPAGATE_TIMEOUT="${PROPAGATE_TIMEOUT:-180}"
 STATION_TIMEOUT="${STATION_TIMEOUT:-900}"

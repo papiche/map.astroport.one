@@ -471,13 +471,13 @@
     loadCollective().then((c) => {
       if (!c || !(c.remaining >= 0)) return;
       document.getElementById('goal-remaining').textContent = fmt(c.remaining);
-      document.getElementById('goal-label').textContent = `membres à embarquer pour ouvrir UPlanet ẐEN[0], quel que soit votre don. Objectif : ${fmt(c.goal)} adresses, les « amis par défaut » de leur futur réseau.`;
+      document.getElementById('goal-label').textContent = `membres à embarquer pour ouvrir l'UPlanet Â, quel que soit votre don. Objectif : ${fmt(c.goal)} adresses, les « amis par défaut » de leur futur réseau.`;
       document.getElementById('goal-fill').style.width = `${c.percent}%`;
       document.getElementById('goal-progress').setAttribute('aria-valuenow', String(Math.round(c.percent)));
       document.getElementById('goal-detail').textContent = `${fmt(c.contributors)} membres sur ${fmt(c.goal)} · ${fmt(Math.round(c.recurringMonthEur))} € par mois déjà engagés`;
       document.getElementById('goal').hidden = false;
       const way = document.getElementById('goal-way');
-      way.textContent = `Il reste ${fmt(c.remaining)} places avant l'ouverture du serveur ẐEN[0].`;
+      way.textContent = `Il reste ${fmt(c.remaining)} places avant l'ouverture de l'UPlanet Â.`;
       way.hidden = false;
     }).catch(() => {});
   </script>

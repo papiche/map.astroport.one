@@ -2,11 +2,11 @@
 // 30850 du relai ORIGIN. Aucune donnée personnelle n'est conservée.
 
 export const SERVERS = [
-  // Les stations ORIGIN : l'annuaire de `copylaradio.com`, complété par les balises de l'UPlanet ORIGIN lues sur le relai ORIGIN (voir `ORIGIN_SWARM`).
-  { id: 'origin', base: 'copylaradio.com', label: 'ORIGIN', role: 'bac à sable ouvert',
+  // Les stations ORIGIN : l'annuaire de `relay.qo-op.com`, complété par les balises de l'UPlanet ORIGIN lues sur le relai ORIGIN (voir `ORIGIN_SWARM`).
+  { id: 'origin', base: 'relay.qo-op.com', label: 'ORIGIN', role: 'bac à sable ouvert',
     blurb: 'Réseau ouvert : le bac à sable pour découvrir UPlanet.' },
-  { id: 'zen', base: 'astroport.one', label: 'astroport.one', role: 'UPlanet ẐEN[0]',
-    blurb: 'Constellation certifiée, en monnaie réelle. Pas encore ouverte : ouverture quand le collectif aura embarqué assez de membres.' },
+  { id: 'zen', base: 'astro.astroport.one', label: 'Âstro', role: 'UPlanet Â de la coopérative',
+    blurb: 'La constellation de la coopérative : elle héberge les fichiers de ses membres et tient ses comptes en Âstro (Â). Chantier ouvert : les premières stations la rejoignent.' },
 ];
 
 // Stations astroportd : chaque station sert `GET /api/v1/stations`, l'annuaire de son UPlanet (balises 30850 : places,
@@ -176,7 +176,7 @@ export async function isReachable(station, ms = 7000) {
 // ORIGIN « réunit toutes les UPlanet » : chaque station d'une UPlanet ẐEN y annonce
 // aussi sa balise (kind 30850), avec le nom de son UPlanet, la version de sa charte et la clé de sa coopérative. Une
 // La carte regroupe ces balises par constellation (`swarm_id`).
-export const ORIGIN_RELAY = 'wss://relay.copylaradio.com';
+export const ORIGIN_RELAY = 'wss://relay.qo-op.com';
 export const DEFAULT_CHARTER_URL = 'https://papiche.github.io/astroportd/CHARTE_UPLANET.html';
 const BEACON_MAX_AGE = 8 * 86400; // comme l'annuaire d'astroportd : une station muette depuis 8 jours disparaît
 

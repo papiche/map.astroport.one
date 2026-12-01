@@ -54,13 +54,13 @@ Pour contacter quelqu'un, la fiche garde les liens qu'il a lui-même publiés ; 
 
 ## Ce que la carte sait des stations
 
-La carte lit les **balises** que chaque station astroportd publie sur le relai ORIGIN (`wss://relay.copylaradio.com`,
+La carte lit les **balises** que chaque station astroportd publie sur le relai ORIGIN (`wss://relay.qo-op.com`,
 kind 30850), garde la plus récente de chacune (vue depuis moins de 8 jours) et les regroupe par **UPlanet**.
 
 | Entrée de la liste | Ce qu'elle montre |
 |---|---|
 | **ORIGIN** | le bac à sable ouvert : les stations de l'UPlanet ORIGIN |
-| **astroport.one** (ẐEN[0]) | la constellation de production, **pas encore ouverte** : la carte affiche le compteur de places restantes |
+| **Âstro** (UPlanet Â, annuaire `astro.astroport.one`) | la constellation de la coopérative, qui héberge les fichiers de ses membres ; tant que son annuaire ne répond pas, la carte affiche le compteur de places restantes |
 | une entrée par autre UPlanet | ses stations ouvertes |
 
 Une **fiche de station** donne : UPlanet, hébergement (« présente », ou « **Inscrite ici, hébergée ailleurs** » quand la
@@ -91,7 +91,7 @@ ni affiché. Les cellules géographiques (`UMAP_`, `SECTOR_`, `REGION_`) sont é
 | `api.opencollective.com` | compteur du collectif (anonyme) | au chargement |
 | `data.geopf.fr` | validation d'adresse (le texte tapé est envoyé) | seulement dans la carte postale |
 | Indexeurs Squid | statut de membre | seulement si `g1.json` n'a pas `member_v2` |
-| `relay.copylaradio.com`, stations, annuaires | balises et fiches de stations | seulement en mode CoeurBox |
+| `relay.qo-op.com`, stations, annuaires | balises et fiches de stations | seulement en mode CoeurBox |
 | `njump.me` | lien « Profil Nostr » d'une ZEN Card | seulement si l'on clique |
 | passerelle IPFS du site | `g1.json`, vecteurs, modèle | toujours |
 
@@ -219,7 +219,7 @@ copié au déploiement.
   discriminants, et ceux ajoutés entre deux déploiements ne sortent que par les mots.
 - **Frise** : avant le passage en v2 (7 mars 2026), il n'existe pas d'événement de sortie ; un compte alors déjà sorti est
   daté de ce jour, et la frise le signale.
-- **Stations** : l'UPlanet ẐEN[0] n'est pas encore ouverte (son annuaire peut répondre par une erreur dans la console).
+- **Stations** : l'UPlanet Â s'ouvre station par station (son annuaire peut répondre par une erreur dans la console).
 
 ---
 
