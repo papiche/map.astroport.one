@@ -3981,3 +3981,469 @@
 2026-12-01 02:59:53 [INFO] Accessible: https://map.astroport.one (après expiration des caches DNS)
 2026-12-01 02:59:53 [INFO] Le CID n'est servi que par les passerelles des stations de la constellation (pas ipfs.io)
 2026-12-01 02:59:53 [INFO] === Terminé en 38 s ===
+2026-12-01 20:25:23 [INFO] === Déploiement G1v1map (dns=true, zone=astroport.one, sub=map) ===
+2026-12-01 20:25:23 [INFO] Contrôles préalables OK (ipfs 0.40.0)
+    19:25:23 /home/fred/workspace/AAA/map.astroport.one/g1.json : 18885 entrées, instantané du 2026-12-01T01:59:17Z
+    19:25:24 Encodeur SS58 : 99.1 % de concordance sur 18875 paires (le reste : clés migrées)
+    19:25:24 Lecture des profils Cesium+…
+    19:25:24   Cesium+ : 243 profils (curseur 1796003957)
+    19:25:24 Lecture des identités (Squid)…
+    19:25:28   Squid https://indexer.duniter.org/v1/graphql : 18495 identités dont 5616 membres
+    19:25:28 Adresses v2 : 18883 déjà valides, 0 reconstituées depuis une clé v1 (0 par la clé, 0 par le nom d'identité, 0 par simple encodage), 2 valeurs inexploitables laissées telles quelles
+    19:25:28 Doublons fusionnés: 0 identités (0 entrées en moins)
+    19:25:28 Profils mis à jour: 237, ajoutés: 5, membres v2 actuels dans le fichier: 5193
+    19:25:28 Taille: 8.8 Mo (avant: 8.8 Mo)
+    19:25:28 Écrit: /home/fred/workspace/AAA/map.astroport.one/g1.json
+2026-12-01 20:25:28 [INFO] données: 19:25:28 Profils mis à jour: 237, ajoutés: 5, membres v2 actuels dans le fichier: 5193
+2026-12-01 20:25:28 [INFO] données: 19:25:28 Taille: 8.8 Mo (avant: 8.8 Mo)
+2026-12-01 20:25:28 [INFO] Données rafraîchies en 5 s
+    19:25:28 G1FabLab #monnaie-libre : 55 contributeurs ; 253.33 €/mois récurrents ; il en reste 245 sur 300 (18.3 %)
+    19:25:28 Écrit collective.json
+2026-12-01 20:25:28 [INFO] collectif: 19:25:28 G1FabLab #monnaie-libre : 55 contributeurs ; 253.33 €/mois récurrents ; il en reste 245 sur 300 (18.3 %)
+    19:25:29 9161 comptes géolocalisés à dater
+    19:25:29 Lecture sur https://indexer.duniter.org/v1/graphql…
+    19:25:32 18880 identités, 16850 événements d'adhésion
+    19:25:32 Types d'événements vus : {"Creation":3812,"Removal":1314,"Renewal":2413}
+    19:25:32 6863/9161 comptes datés ; début 2017-03-08, passage v2 2026-03-07
+    19:25:32 Écrit timeline.json (0.50 Mo)
+2026-12-01 20:25:32 [INFO] chronologie: 19:25:32 6863/9161 comptes datés ; début 2017-03-08, passage v2 2026-03-07
+2026-12-01 20:25:32 [INFO] chronologie: 19:25:32 Écrit timeline.json (0.50 Mo)
+2026-12-01 20:25:32 [INFO] Chronologie prête en 4 s
+    19:25:32 16644 entrées indexables, 16634 vecteurs réutilisés, 10 à calculer
+    19:25:33 Chargement du modèle…
+    19:25:34   10/10 (0 s)
+    19:25:34 Calcul terminé en 0 s
+    19:25:34 Écrit vectors.bin (6.4 Mo), vectors.ids.txt, vectors.meta.json
+2026-12-01 20:25:34 [INFO] vecteurs: 19:25:32 16644 entrées indexables, 16634 vecteurs réutilisés, 10 à calculer
+2026-12-01 20:25:34 [INFO] vecteurs: 19:25:34 Écrit vectors.bin (6.4 Mo), vectors.ids.txt, vectors.meta.json
+2026-12-01 20:25:34 [INFO] Index vectoriel prêt en 2 s
+2026-12-01 20:25:34 [INFO] Compression de g1.json : 8847373 -> 3064774 octets
+2026-12-01 20:25:34 [INFO] Compression de timeline.json : 499352 -> 301104 octets
+2026-12-01 20:25:34 [INFO] README: CID de la version précédente: QmUdsL5fUtbPs4uPjRMjgAGZbMsun4ymvFovqaKBvUUZhq
+2026-12-01 20:25:34 [INFO] Copie propre: 75 fichiers, 176M
+    QmcSTHz2LJqosZdcSMojDFzfDZdYDo1JC8JKMdJYYXu1oh
+    QmSNwSWS5jsGnanQyrsdAH6AwrJB8spFH1iJQa4RxJYd3X
+    QmSHjC5JmK5BTmEPUqU6kq8KZjDp9nrsCCoA2fm2ajXCnP
+    QmVoL4SRin624FC14NzczUwiXinDoh5yZfGDfNVCcbiw7e
+    QmVMZqFi2UfDzp7PqdxHpVHwBRNgHrDpiCDbuqEAr173iF
+    QmVuKHjFnWo8iYJPr2S3dWS8vkMTv4rHTiLKq6hBQcu63s
+    QmSW8RgBg5bPx9eEyW3B3mwoj3wsKfjZQccpmwusefWpAb
+    QmWGYdTNZQzUSjnYMHNAGR9H8ky6kz9Lc25gz4oh9N3oZW
+    QmRnmuWr1T75RPAGCaLtsXCeEou3LKgLcDmBjMUewk62ij
+    QmRiEpWy2FL1npNZfqgH49KL4NCrqy3XgTjUVwH1MXCMJc
+    QmZYSmJkYWvSd1hhvhsV9Rw47dwRWiqSDEMq7qT1YQiWy8
+    QmXXMLWkn9gWPNAXNEWuh1JHHnyQLrAobX4xVhVJma7M5o
+    QmS5jNCAYXaequPMX6pYV27yuhknZuR8cUj7t5VMKiVN3W
+    QmSBtTsbEreF41fCPuBmLVVp71heQSp5Paut19i194rJFe
+    QmUT7BS2svBUjdNbUmSsPJ3fzTSqZ1rRMAkQPPmvv5A6c1
+    QmaG7ZTxhySB2cqeg3b9jxmjxTrBygPwJjrJAHSj3EoG33
+    QmTd6VVb2F7GfkvKMuZq1pnRSY9Rjn5FKL791Q8movsmCb
+    QmUSnYHd7tuXU1NYEfhsczK9UogUWxC7knmzGFJzs4RrJk
+    Qmf2WpYCNb57XbbP3UUyAkcYTSU92fvrYucKUEh8fwG8Lm
+    QmfAGLypYSeyVcPeouSyvaqFq6FnkZA3gckcRcHJJEDRT4
+    Qme7P3ZmEamYhxa3pFMNNi1mMhTtHsgZKDzBNzojMnjxqK
+    QmP9nVbi7xVnuCFyP7sqfKXRiqYJaTuc84MHyLsruzkEWE
+    QmPPcWs9CUtUkPF47uH8JownwK6uYKk3Qg31CQw8oVMJTs
+    QmSXwqQbqxz4J7Q1Uaw1hqLjXQmFhW9GK41SxXDi6tf3GU
+    QmNvqWDUg2MPs6RQhdw8bb4VJD6tFtQ1kcRhxPmYvXNSTA
+    QmTzcDQCMu8uFfKLfizUmCGHkfsPAimUrJS1h6PhWPhQYk
+    QmV5EvvX9mK9SPoRvND69yS8RdB7ikF7rsJBdeF4xZ36yB
+    QmNVtLNR6aBmreYpybTL4pNUuJEAkW5ztjJro7Z27MRGyd
+    QmZphBHNYenwgMd71PyxBG4LKDR3UBYqPjD34pxw65AvUe
+    QmWVYY4fzg86SXbHGfgvCWxamjEC851rUrFDqeqX4oXaMh
+    QmWxQr3m55ra6oDLpS9QyQ6G2LfYmDXBsQ9iSgJbBnDBMQ
+    QmUx3Usd38Ye1DpbBjWd8Dt9q3KbWRnrBK2Uh5JGAy9zsH
+    QmT5c3JePrMMp7EerudMkAV1ShYsZG63Wv3d2e9ub1TYLs
+    QmddkptTxgA2gHToC7v8yiCgyXjuBfiJb9yKmcNAUJAHmb
+    QmVhdJQBEoLMo5rJdPbLbiGA6NH9iWVzNea1hicwa2Bycj
+    QmSH5UQSFP3sD2Pv9YbiRypDsT4tCQFJDhSJYSyKhRWuix
+    QmRF86U9sEW4zuMHgx5ZehDfQr4Hwb69QnmmgQDCRwYZZt
+    QmU8AsKSUK2qfsZDd4gG93CfH9Wiw95xa2RuhAEKQSqsuV
+    QmZ19gyexgdg3grBadhRAjC5P4g7iDXKfTDk17yfoRKLkY
+    QmcySs8r7qXgWLkBBnaBAUYqRBoSd7rzaC8kpDHQajYSAH
+    QmQhijEJwHyrJirBP1Fbz8dAcHYqEYS37BgFSLfCRqzuXC
+    QmTFsmB4q3pXx8jW8pqKRAEPeZCiy92ECHqGNS4YatdgUe
+    QmXLknpzpxbGYfqFFc4uNKtKTMAswdRVdBFLSunMjjkS3J
+    QmQ82wENyvdCHU1giVwjhxm54bE4m7nvjLYBgCqmVxpeQD
+    QmZxnu8FNaWQQfM7eCZ87UEM3ASLHoEwGeqyDhTMjRH591
+    QmTingsDxJfMULjEEBat4Qo1GdbXhQrvBAhRZipY4UxbPg
+    QmajabdgvjhpALa5tD3SVPo3eo16UgZyRRY69dZWv4ByXQ
+    Qma7qptj6sqTRoaUDmfcNYuxSEiANzW9ybKXVQrjfg3oT3
+    QmYcSNNVQ33ayLJXogsZefd5MSGoTsM1FTtkSkdVzBg8p4
+    QmQ6ETYWwGAPdyrXDpFTtqoeMBDi1epBKQovRRvBPC9bNa
+    QmS6QUjhdByc11JGFAR673giLykh6jTe425KqAVeCrZjA7
+    QmaEWWgmnyS9NP1jzDBCMTatrJ1y9EUMxHyX1vXC1TCkNj
+    QmSDhdQRZT4hj9Yhty8dwChyCAYUvrcvqTXvYwmi73gicK
+    QmQpetXD9bi2QbtycDmrXMR5SEKBEB6jUKTaPEDafhhzdr
+    QmUickiR1qFFZFLCAn2GmNk6tsddYii5C72ii6UAKKyyua
+    QmYGrNe8JLZk3QW3WmPpB71rKbQv7gDot6ztSFymzwemXm
+    QmQ3t7tASaPCQXC9ZvmyXaSMES6o9DRbmKQLStvR7yVRfR
+    QmbY4yRYmB4oD2jJhPATQF8PcaTBog6HEebnqoEPaWri3C
+    QmXPajpAedycgBWzDa5FS1GSgPQS4K96nfnwhU2qLXrYt9
+    QmW7tJTLF9rxzQE4Ucb6uxJkfSiDgq9i8C52EcNa2wRegW
+    Qme4cZyuPLWAkgWMuxXNEH9ZGYiXtyAMUA5owmRg23KTYm
+    QmX8Q9K5pnZgD2ityZ71PEskJ6Q4ANof1sSAakv3CUNWng
+    QmUYtUg8oaw5b1T8msZMCxAitcMwQ9a2YoCd9r9f6PoFW7
+    QmSTo2FCaAhpztsjTCBf6k2XPHmu9JHTztdYpwMJEoUtjr
+    QmSTKTqtMnHmWdzKPvaeNKG6rYJXjZqHNTGbeimvrsarUT
+    QmSSXGYa6HDXmQZqAvw2BYyrSQhoUKdgVzr677tKhm36dR
+    QmdYucv4trvoBeRXxRSLBUG93PsmKAGHFKCmzadXKKSsip
+    QmYViF2hLYdc5bYmDrMabkdia2cLiRYKhoqj8fEB1rm5s8
+    QmXPQFEbpAPNz1dxPLFtBMAH6UMxpQmwoooxLVYZ4STu2v
+    QmTT56EQV2e7YTWE6vqrmLyhWMVpp3xnG73tyuCnRwtZzc
+    QmaSgbYY4HGtmGDGD8uu2rpynX3M7YUZRP7XE6e3jSmN33
+    QmaT3xHrXWoufEMt2DgNH6TTCdG533Z4izFq4H2E71pPJB
+    QmTiQGTx2wc5pDrQGorczZvthSdj8iXDc7axPYoAKwZ5Bf
+    QmebNmrUdJUL4KDaA99bVEo4ZD34wpP7JYEDEJ5Cz7N7jx
+    QmNVGFgCWdrcnjrQwYg1RD9FruUqy67Fe3ujfHe4d1QJ8M
+    QmfVG88J6W6XQzv2S8sX5YKe61RQjJaP5154i9dxwP5VTN
+    QmdQrgPa9Cjxg6u1Yhhxak2N2ThaXzH9no1hn4qfQKY9iB
+    QmU5EGNy2WNdK2JL86PFaaneZ6b1ysk21W17g5mH3WipqV
+    QmQMnb2vSR1qGpkKnchpmA86eoyF4inac5pJFei6Q5wk7Y
+    QmX9rJvPwHLathKTUQCgKLKtzTSaTqSBr1doZHxBi7bDgm
+    QmSRG8bmJt2GxgHra2gjR3LkKw6QiARfcESNQ1oj3W5nNc
+    QmNaZw7rxMRgnENSwjY1u6Z69wcszV51oZzPPNXNGCS9CL
+    QmZfZRmukaYengpgPQQxXRdUqp9xMHynfffS5bXqDq4xXr
+    QmWNNfvX5TmHdyXeA8gyF9sB6cELi93mmH7DTQjeZeLtcS
+    Qme2MbQkwa15ip8omfM1JSBwX5XNYdGXMVveA92uC4PxfQ
+    QmQWtTW6fcrcUoVehxMixppQSckPDXc7kvzB97apdZa3VX
+    Qmcebs7DdM7zrYpubxAKz5f2DYqR99bSxxfranfops9ADy
+    QmRmUcyYnCfEhTerKE1rHVZ3JHbTBq6AX3DX1AJiZzjKFT
+    QmZuRhqFoqxKkYuypyJh9tPADJE3drnoWfE7abGJBCFPMW
+    QmNkdoVShhKvcYKmb5cSRvRgjD98DkB4a2DPsANiRTZdZr
+    QmSLiiDRM8udEFgPhaw75AXj19q579ejwMqvod7BzApnuT
+    QmWE4bsNwY9uGErs49W8e4nBg4BWt1AbRGemQgwLvRaTbR
+    Qmd6Ta6jSar5swRDGETR38myRhWuhNuCaTzKJkkSx6CeBg
+    QmUr9Ri24DFyjzycMSBNHFEhEc1ikVYgZyTaQjtdqcRSnt
+    QmPmUtr7TNVx2qhNZexEhHbFkX8BiSXtiiDpPsRjyKTgCm
+    QmVUspP54idXER8BHGxDR3H3efsrqfWNq9dQeFfGAx1ceT
+2026-12-01 20:25:36 [INFO] ipfs add OK en 2 s, CID: QmVUspP54idXER8BHGxDR3H3efsrqfWNq9dQeFfGAx1ceT
+2026-12-01 20:25:36 [INFO] Aperçu local: http://127.0.0.1:8080/ipfs/QmVUspP54idXER8BHGxDR3H3efsrqfWNq9dQeFfGAx1ceT/
+2026-12-01 20:25:36 [INFO] Propagation vers 2 station(s) (connexion 8 s, requête 180 s, station 900 s):
+2026-12-01 20:25:36 [INFO]   astroport.guenoel.fr: https://astroport.guenoel.fr/ipfs/QmVUspP54idXER8BHGxDR3H3efsrqfWNq9dQeFfGAx1ceT/<fichier> (75 fichiers)
+2026-12-01 20:25:36 [INFO]   relay.qo-op.com: https://relay.qo-op.com/ipfs/QmVUspP54idXER8BHGxDR3H3efsrqfWNq9dQeFfGAx1ceT/<fichier> (75 fichiers)
+2026-12-01 20:26:01 [INFO]   astroport.guenoel.fr (https://astroport.guenoel.fr): 75/75 fichiers servis en 24 s
+2026-12-01 20:26:01 [INFO]   relay.qo-op.com (https://relay.qo-op.com): 75/75 fichiers servis en 25 s
+2026-12-01 20:26:01 [INFO] Propagation: 2/2 station(s) sert la nouvelle version
+2026-12-01 20:26:01 [INFO] DNSLink: _dnslink.map.astroport.one -> /ipfs/QmVUspP54idXER8BHGxDR3H3efsrqfWNq9dQeFfGAx1ceT (plugin dnslink : ovh-me)
+    OK : _dnslink.map.astroport.one mis à jour → dnslink=/ipfs/QmVUspP54idXER8BHGxDR3H3efsrqfWNq9dQeFfGAx1ceT
+2026-12-01 20:26:02 [INFO] ovh-me: OK : _dnslink.map.astroport.one mis à jour → dnslink=/ipfs/QmVUspP54idXER8BHGxDR3H3efsrqfWNq9dQeFfGAx1ceT
+2026-12-01 20:26:02 [INFO] Mise à jour OVH en 1 s
+    OK : map.astroport.one déjà déclaré (CNAME)
+2026-12-01 20:26:03 [INFO] ovh-me: OK : map.astroport.one déjà déclaré (CNAME)
+2026-12-01 20:26:03 [WARN] Serveur de noms ns14.ovh.net.: réponse 'dnslink=/ipfs/QmUdsL5fUtbPs4uPjRMjgAGZbMsun4ymvFovqaKBvUUZhq' (propagation en cours ?)
+2026-12-01 20:26:03 [INFO] Accessible: https://map.astroport.one (après expiration des caches DNS)
+2026-12-01 20:26:03 [INFO] Le CID n'est servi que par les passerelles des stations de la constellation (pas ipfs.io)
+2026-12-01 20:26:03 [INFO] === Terminé en 40 s ===
+2026-12-14 14:22:58 [INFO] === Déploiement G1v1map (dns=true, zone=astroport.one, sub=map) ===
+2026-12-14 14:22:58 [INFO] Contrôles préalables OK (ipfs 0.40.0)
+    13:22:58 /home/fred/workspace/AAA/map.astroport.one/g1.json : 18890 entrées, instantané du 2026-12-01T19:25:28Z
+    13:22:59 Encodeur SS58 : 99.1 % de concordance sur 18880 paires (le reste : clés migrées)
+    13:22:59 Lecture des profils Cesium+…
+    13:22:59   Cesium+ : 1000 profils (curseur 1796066728)
+    13:23:00   Cesium+ : 1300 profils (curseur 1797149066)
+    13:23:00 Lecture des identités (Squid)…
+    13:23:01   Squid https://indexer.duniter.org/v1/graphql : 18544 identités dont 5625 membres
+    13:23:01 Adresses v2 : 18888 déjà valides, 0 reconstituées depuis une clé v1 (0 par la clé, 0 par le nom d'identité, 0 par simple encodage), 2 valeurs inexploitables laissées telles quelles
+    13:23:01 Doublons fusionnés: 5 identités (5 entrées en moins)
+    13:23:01 Profils mis à jour: 1096, ajoutés: 198, membres v2 actuels dans le fichier: 5207
+    13:23:01 Taille: 8.9 Mo (avant: 8.8 Mo)
+    13:23:01 Écrit: /home/fred/workspace/AAA/map.astroport.one/g1.json
+2026-12-14 14:23:01 [INFO] données: 13:23:01 Profils mis à jour: 1096, ajoutés: 198, membres v2 actuels dans le fichier: 5207
+2026-12-14 14:23:01 [INFO] données: 13:23:01 Taille: 8.9 Mo (avant: 8.8 Mo)
+2026-12-14 14:23:01 [INFO] Données rafraîchies en 3 s
+    13:23:02 G1FabLab #monnaie-libre : 55 contributeurs ; 263.33 €/mois récurrents ; il en reste 245 sur 300 (18.3 %)
+    13:23:02 Écrit collective.json
+2026-12-14 14:23:02 [INFO] collectif: 13:23:02 G1FabLab #monnaie-libre : 55 contributeurs ; 263.33 €/mois récurrents ; il en reste 245 sur 300 (18.3 %)
+    13:23:02 9203 comptes géolocalisés à dater
+    13:23:02 Lecture sur https://indexer.duniter.org/v1/graphql…
+    13:23:10 18955 identités, 17256 événements d'adhésion
+    13:23:10 Types d'événements vus : {"Creation":3832,"Removal":1355,"Renewal":2499}
+    13:23:10 6861/9203 comptes datés ; début 2017-03-08, passage v2 2026-03-07
+    13:23:10 Écrit timeline.json (0.50 Mo)
+2026-12-14 14:23:10 [INFO] chronologie: 13:23:10 6861/9203 comptes datés ; début 2017-03-08, passage v2 2026-03-07
+2026-12-14 14:23:10 [INFO] chronologie: 13:23:10 Écrit timeline.json (0.50 Mo)
+2026-12-14 14:23:10 [INFO] Chronologie prête en 8 s
+    13:23:10 16843 entrées indexables, 16554 vecteurs réutilisés, 289 à calculer
+    13:23:10 Chargement du modèle…
+    13:23:11   32/289 (0 s)
+    13:23:14 Calcul terminé en 2 s
+    13:23:14 Écrit vectors.bin (6.5 Mo), vectors.ids.txt, vectors.meta.json
+2026-12-14 14:23:14 [INFO] vecteurs: 13:23:10 16843 entrées indexables, 16554 vecteurs réutilisés, 289 à calculer
+2026-12-14 14:23:14 [INFO] vecteurs: 13:23:14 Écrit vectors.bin (6.5 Mo), vectors.ids.txt, vectors.meta.json
+2026-12-14 14:23:14 [INFO] Index vectoriel prêt en 4 s
+2026-12-14 14:23:14 [INFO] Compression de g1.json : 8934341 -> 3090055 octets
+2026-12-14 14:23:14 [INFO] Compression de timeline.json : 499871 -> 301410 octets
+2026-12-14 14:23:14 [INFO] README: CID de la version précédente: QmVUspP54idXER8BHGxDR3H3efsrqfWNq9dQeFfGAx1ceT
+2026-12-14 14:23:14 [INFO] Copie propre: 80 fichiers, 177M
+    QmcSTHz2LJqosZdcSMojDFzfDZdYDo1JC8JKMdJYYXu1oh
+    Qmd4g41fkBwMMqAanGZrV8KrqXkj8im1xqCnfSRWzJXcdS
+    QmSHjC5JmK5BTmEPUqU6kq8KZjDp9nrsCCoA2fm2ajXCnP
+    QmVoL4SRin624FC14NzczUwiXinDoh5yZfGDfNVCcbiw7e
+    QmaJ41FW4HRCnEWc3UJi53CfsYQCAxUsGcC4dEemdTVSCB
+    QmaoiUsQfi5yGuvW6Txbpm9DjA7P7ggmq3L2muA8qRiD1x
+    QmPoa5iHPuPu6ix7YRGuPNdpid2HzjHHAER7WS27wsUeZU
+    QmdpbFnwA4C6AWtT21Y3Mgu6ybBCNL6vphJTvfWKsaTPU3
+    QmZGjL6y85bgRnEMDXUavD5cvv56WWT699tnoxHjbnnrqZ
+    QmcUXUB4eCHUUJtj9YrT13kUexkNB8QHVZ2vTxzpCaYNPf
+    QmcJcAUE1ASqx2s6CTLUCufyfXjAsC7gisNWuR6iRqAKAs
+    QmZYSmJkYWvSd1hhvhsV9Rw47dwRWiqSDEMq7qT1YQiWy8
+    QmXXMLWkn9gWPNAXNEWuh1JHHnyQLrAobX4xVhVJma7M5o
+    QmS5jNCAYXaequPMX6pYV27yuhknZuR8cUj7t5VMKiVN3W
+    QmSBtTsbEreF41fCPuBmLVVp71heQSp5Paut19i194rJFe
+    QmUT7BS2svBUjdNbUmSsPJ3fzTSqZ1rRMAkQPPmvv5A6c1
+    QmaG7ZTxhySB2cqeg3b9jxmjxTrBygPwJjrJAHSj3EoG33
+    QmTd6VVb2F7GfkvKMuZq1pnRSY9Rjn5FKL791Q8movsmCb
+    QmUSnYHd7tuXU1NYEfhsczK9UogUWxC7knmzGFJzs4RrJk
+    Qmf2WpYCNb57XbbP3UUyAkcYTSU92fvrYucKUEh8fwG8Lm
+    QmfAGLypYSeyVcPeouSyvaqFq6FnkZA3gckcRcHJJEDRT4
+    Qme7P3ZmEamYhxa3pFMNNi1mMhTtHsgZKDzBNzojMnjxqK
+    QmP9nVbi7xVnuCFyP7sqfKXRiqYJaTuc84MHyLsruzkEWE
+    QmPPcWs9CUtUkPF47uH8JownwK6uYKk3Qg31CQw8oVMJTs
+    QmSXwqQbqxz4J7Q1Uaw1hqLjXQmFhW9GK41SxXDi6tf3GU
+    Qma3CFv3626f5UzFoWYSF8iqX3QPNA6yr7ZgrgaJw7Gb5a
+    QmW1kP2Jw4qxpKjbsmb9SorhrH4iSJjhB1mZAkSgbDApdP
+    QmTzcDQCMu8uFfKLfizUmCGHkfsPAimUrJS1h6PhWPhQYk
+    QmV5EvvX9mK9SPoRvND69yS8RdB7ikF7rsJBdeF4xZ36yB
+    QmNVtLNR6aBmreYpybTL4pNUuJEAkW5ztjJro7Z27MRGyd
+    QmZphBHNYenwgMd71PyxBG4LKDR3UBYqPjD34pxw65AvUe
+    QmWVYY4fzg86SXbHGfgvCWxamjEC851rUrFDqeqX4oXaMh
+    QmWxQr3m55ra6oDLpS9QyQ6G2LfYmDXBsQ9iSgJbBnDBMQ
+    QmUx3Usd38Ye1DpbBjWd8Dt9q3KbWRnrBK2Uh5JGAy9zsH
+    QmT5c3JePrMMp7EerudMkAV1ShYsZG63Wv3d2e9ub1TYLs
+    QmddkptTxgA2gHToC7v8yiCgyXjuBfiJb9yKmcNAUJAHmb
+    QmVhdJQBEoLMo5rJdPbLbiGA6NH9iWVzNea1hicwa2Bycj
+    QmSH5UQSFP3sD2Pv9YbiRypDsT4tCQFJDhSJYSyKhRWuix
+    QmRF86U9sEW4zuMHgx5ZehDfQr4Hwb69QnmmgQDCRwYZZt
+    QmU8AsKSUK2qfsZDd4gG93CfH9Wiw95xa2RuhAEKQSqsuV
+    QmZ19gyexgdg3grBadhRAjC5P4g7iDXKfTDk17yfoRKLkY
+    QmPfBbGRCHgug2HKXJY49RyDFPmQxyfjrUjP1G1nWgfuoc
+    QmcySs8r7qXgWLkBBnaBAUYqRBoSd7rzaC8kpDHQajYSAH
+    QmWKhJthd4gmS4yK9V9CTZAYnhgFhksz4gfLzipYLRPByY
+    QmcEAoDcDzKfvRYXTLRS6n2EDSeRh3DzSUARxzUp4GjTBK
+    QmRoovDhVG7BnGk2DYrLZxk1UrxBVF4vi2WB3iGiTMK2wz
+    QmcsvsKSWSaNmhYEGaR1DBPyCvY62X6eR9QSxYpSyTiB2V
+    QmeThcaaMa8rvCaoBvShyt57s4kVkH6nby45ZnZxAz9pNa
+    QmTsc8vtaL1xewZKAa3myX7vf1emBFy21a7VBdmCES9bu5
+    QmaGhUL7pA5MnJgzFmdU6YY5cjdSdecDr9vW7ih4pZwvH7
+    QmTingsDxJfMULjEEBat4Qo1GdbXhQrvBAhRZipY4UxbPg
+    QmajabdgvjhpALa5tD3SVPo3eo16UgZyRRY69dZWv4ByXQ
+    Qma7qptj6sqTRoaUDmfcNYuxSEiANzW9ybKXVQrjfg3oT3
+    QmYcSNNVQ33ayLJXogsZefd5MSGoTsM1FTtkSkdVzBg8p4
+    QmQ6ETYWwGAPdyrXDpFTtqoeMBDi1epBKQovRRvBPC9bNa
+    QmS6QUjhdByc11JGFAR673giLykh6jTe425KqAVeCrZjA7
+    QmaEWWgmnyS9NP1jzDBCMTatrJ1y9EUMxHyX1vXC1TCkNj
+    QmSDhdQRZT4hj9Yhty8dwChyCAYUvrcvqTXvYwmi73gicK
+    QmQpetXD9bi2QbtycDmrXMR5SEKBEB6jUKTaPEDafhhzdr
+    QmUickiR1qFFZFLCAn2GmNk6tsddYii5C72ii6UAKKyyua
+    QmYGrNe8JLZk3QW3WmPpB71rKbQv7gDot6ztSFymzwemXm
+    QmQ3t7tASaPCQXC9ZvmyXaSMES6o9DRbmKQLStvR7yVRfR
+    QmbY4yRYmB4oD2jJhPATQF8PcaTBog6HEebnqoEPaWri3C
+    QmXPajpAedycgBWzDa5FS1GSgPQS4K96nfnwhU2qLXrYt9
+    QmW7tJTLF9rxzQE4Ucb6uxJkfSiDgq9i8C52EcNa2wRegW
+    Qme4cZyuPLWAkgWMuxXNEH9ZGYiXtyAMUA5owmRg23KTYm
+    QmX8Q9K5pnZgD2ityZ71PEskJ6Q4ANof1sSAakv3CUNWng
+    QmUYtUg8oaw5b1T8msZMCxAitcMwQ9a2YoCd9r9f6PoFW7
+    QmSTo2FCaAhpztsjTCBf6k2XPHmu9JHTztdYpwMJEoUtjr
+    QmSTKTqtMnHmWdzKPvaeNKG6rYJXjZqHNTGbeimvrsarUT
+    QmSSXGYa6HDXmQZqAvw2BYyrSQhoUKdgVzr677tKhm36dR
+    QmdYucv4trvoBeRXxRSLBUG93PsmKAGHFKCmzadXKKSsip
+    QmYViF2hLYdc5bYmDrMabkdia2cLiRYKhoqj8fEB1rm5s8
+    QmXPQFEbpAPNz1dxPLFtBMAH6UMxpQmwoooxLVYZ4STu2v
+    QmTT56EQV2e7YTWE6vqrmLyhWMVpp3xnG73tyuCnRwtZzc
+    QmaSgbYY4HGtmGDGD8uu2rpynX3M7YUZRP7XE6e3jSmN33
+    QmaT3xHrXWoufEMt2DgNH6TTCdG533Z4izFq4H2E71pPJB
+    QmTiQGTx2wc5pDrQGorczZvthSdj8iXDc7axPYoAKwZ5Bf
+    QmebNmrUdJUL4KDaA99bVEo4ZD34wpP7JYEDEJ5Cz7N7jx
+    QmNVGFgCWdrcnjrQwYg1RD9FruUqy67Fe3ujfHe4d1QJ8M
+    QmfVG88J6W6XQzv2S8sX5YKe61RQjJaP5154i9dxwP5VTN
+    QmatYGG4iUauDfXVnRC43M4gx3AED2UeriN8x3sn2aHQw2
+    QmbEc6q86NckvJ6isNXviM2e1D2ZazCB5yPk6R68EvrmRn
+    QmQMnb2vSR1qGpkKnchpmA86eoyF4inac5pJFei6Q5wk7Y
+    QmX9rJvPwHLathKTUQCgKLKtzTSaTqSBr1doZHxBi7bDgm
+    QmSRG8bmJt2GxgHra2gjR3LkKw6QiARfcESNQ1oj3W5nNc
+    QmNaZw7rxMRgnENSwjY1u6Z69wcszV51oZzPPNXNGCS9CL
+    QmbeaPWrbPjkW96FTVR6VoX8MjzPGpAZG3chsxDQkmxb6S
+    QmWBbSb6rTByV2kmsb2PrKuva4unyUyUG94VfccXqk6HBC
+    Qme2MbQkwa15ip8omfM1JSBwX5XNYdGXMVveA92uC4PxfQ
+    QmQWtTW6fcrcUoVehxMixppQSckPDXc7kvzB97apdZa3VX
+    Qmcebs7DdM7zrYpubxAKz5f2DYqR99bSxxfranfops9ADy
+    QmRmUcyYnCfEhTerKE1rHVZ3JHbTBq6AX3DX1AJiZzjKFT
+    QmZuRhqFoqxKkYuypyJh9tPADJE3drnoWfE7abGJBCFPMW
+    QmNkdoVShhKvcYKmb5cSRvRgjD98DkB4a2DPsANiRTZdZr
+    QmSLiiDRM8udEFgPhaw75AXj19q579ejwMqvod7BzApnuT
+    QmWE4bsNwY9uGErs49W8e4nBg4BWt1AbRGemQgwLvRaTbR
+    Qmd6Ta6jSar5swRDGETR38myRhWuhNuCaTzKJkkSx6CeBg
+    QmUr9Ri24DFyjzycMSBNHFEhEc1ikVYgZyTaQjtdqcRSnt
+    QmPmUtr7TNVx2qhNZexEhHbFkX8BiSXtiiDpPsRjyKTgCm
+    QmehH34ZMdG7ujZdsT8Tcqzua6HWAN4ttDKMgweefJvRH1
+2026-12-14 14:23:16 [INFO] ipfs add OK en 2 s, CID: QmehH34ZMdG7ujZdsT8Tcqzua6HWAN4ttDKMgweefJvRH1
+2026-12-14 14:23:16 [INFO] Aperçu local: http://127.0.0.1:8080/ipfs/QmehH34ZMdG7ujZdsT8Tcqzua6HWAN4ttDKMgweefJvRH1/
+2026-12-14 14:23:16 [INFO] Propagation vers 2 station(s) (connexion 8 s, requête 180 s, station 900 s):
+2026-12-14 14:23:16 [INFO]   astroport.guenoel.fr: https://astroport.guenoel.fr/ipfs/QmehH34ZMdG7ujZdsT8Tcqzua6HWAN4ttDKMgweefJvRH1/<fichier> (80 fichiers)
+2026-12-14 14:23:16 [INFO]   sagittarius.astroport.one: https://sagittarius.astroport.one/ipfs/QmehH34ZMdG7ujZdsT8Tcqzua6HWAN4ttDKMgweefJvRH1/<fichier> (80 fichiers)
+2026-12-14 14:23:24 [WARN]   astroport.guenoel.fr (https://astroport.guenoel.fr): 0/80 fichiers, manquants: LICENSE(404) README.md(404) activites.html(404) assets/share.png(404) collective.json(404) css/style.css(404) g1.json(404) g1.json.gz(404) index.html(404) js/app.js(404) js/billets.js(404) js/channels.js(404) js/collective.js(404) js/data.js(404) js/embedtext.js(404) js/fetchjson.js(404) js/live.js(404) js/map.js(404) js/members.js(404) js/messages-ui.js(404) js/messaging.js(404) js/mnemonic.js(404) js/postcard.js(404) js/search.js(404) js/semantic.js(404) js/sites.js(404) js/stations.js(404) js/timeline.js(404) js/version.js(404) models/Xenova/multilingual-e5-small/config.json(404) models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx(404) models/Xenova/multilingual-e5-small/special_tokens_map.json(404) models/Xenova/multilingual-e5-small/tokenizer.json(404) models/Xenova/multilingual-e5-small/tokenizer_config.json(404) source/deploy_ipfs.sh(404) source/tool/audit_data.mjs(404) source/tool/build_collective.mjs(404) source/tool/build_timeline.mjs(404) source/tool/build_vectors.mjs(404) source/tool/package.json(404) source/tool/refresh_data.mjs(404) source/tool/test_billets.mjs(404) source/tool/test_mnemonic.mjs(404) source/tool/test_sites.mjs(404) source/tool/test_stations.mjs(404) timeline.json(404) timeline.json.gz(404) vectors.bin(404) vectors.ids.txt(404) vectors.meta.json(404) vendor/fonts/fonts.css(404) vendor/fonts/ibm-plex-mono/ibm-plex-mono-500-latin-ext.woff2(404) vendor/fonts/ibm-plex-mono/ibm-plex-mono-500-latin.woff2(404) vendor/fonts/inter/inter-400-latin-ext.woff2(404) vendor/fonts/inter/inter-400-latin.woff2(404) vendor/fonts/inter/inter-500-latin-ext.woff2(404) vendor/fonts/inter/inter-500-latin.woff2(404) vendor/fonts/inter/inter-600-latin-ext.woff2(404) vendor/fonts/inter/inter-600-latin.woff2(404) vendor/fonts/space-grotesk/space-grotesk-700-latin-ext.woff2(404) vendor/fonts/space-grotesk/space-grotesk-700-latin.woff2(404) vendor/leaflet.markercluster/MarkerCluster.css(404) vendor/leaflet.markercluster/leaflet.markercluster.js(404) vendor/leaflet/images/layers-2x.png(404) vendor/leaflet/images/layers.png(404) vendor/leaflet/images/marker-icon-2x.png(404) vendor/leaflet/images/marker-icon.png(404) vendor/leaflet/images/marker-shadow.png(404) vendor/leaflet/leaflet.css(404) vendor/leaflet/leaflet.js(404) vendor/mnemonic/LICENSE.txt(404) vendor/mnemonic/mnemonic-bundle.js(404) vendor/nacl-fast.min.js(404) vendor/qrcode/LICENSE.txt(404) vendor/qrcode/qrcode.js(404) vendor/scrypt.min.js(404) vendor/transformers/LICENSE-transformers.js(404) vendor/transformers/ort-wasm-simd-threaded.asyncify.mjs(404) vendor/transformers/ort-wasm-simd-threaded.asyncify.wasm(404) vendor/transformers/transformers.min.js(404)
+2026-12-14 14:23:24 [WARN]   sagittarius.astroport.one (https://sagittarius.astroport.one): 0/80 fichiers, manquants: LICENSE(404) README.md(404) activites.html(404) assets/share.png(404) collective.json(404) css/style.css(404) g1.json(404) g1.json.gz(404) index.html(404) js/app.js(404) js/billets.js(404) js/channels.js(404) js/collective.js(404) js/data.js(404) js/embedtext.js(404) js/fetchjson.js(404) js/live.js(404) js/map.js(404) js/members.js(404) js/messages-ui.js(404) js/messaging.js(404) js/mnemonic.js(404) js/postcard.js(404) js/search.js(404) js/semantic.js(404) js/sites.js(404) js/stations.js(404) js/timeline.js(404) js/version.js(404) models/Xenova/multilingual-e5-small/config.json(404) models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx(404) models/Xenova/multilingual-e5-small/special_tokens_map.json(404) models/Xenova/multilingual-e5-small/tokenizer.json(404) models/Xenova/multilingual-e5-small/tokenizer_config.json(404) source/deploy_ipfs.sh(404) source/tool/audit_data.mjs(404) source/tool/build_collective.mjs(404) source/tool/build_timeline.mjs(404) source/tool/build_vectors.mjs(404) source/tool/package.json(404) source/tool/refresh_data.mjs(404) source/tool/test_billets.mjs(404) source/tool/test_mnemonic.mjs(404) source/tool/test_sites.mjs(404) source/tool/test_stations.mjs(404) timeline.json(404) timeline.json.gz(404) vectors.bin(404) vectors.ids.txt(404) vectors.meta.json(404) vendor/fonts/fonts.css(404) vendor/fonts/ibm-plex-mono/ibm-plex-mono-500-latin-ext.woff2(404) vendor/fonts/ibm-plex-mono/ibm-plex-mono-500-latin.woff2(404) vendor/fonts/inter/inter-400-latin-ext.woff2(404) vendor/fonts/inter/inter-400-latin.woff2(404) vendor/fonts/inter/inter-500-latin-ext.woff2(404) vendor/fonts/inter/inter-500-latin.woff2(404) vendor/fonts/inter/inter-600-latin-ext.woff2(404) vendor/fonts/inter/inter-600-latin.woff2(404) vendor/fonts/space-grotesk/space-grotesk-700-latin-ext.woff2(404) vendor/fonts/space-grotesk/space-grotesk-700-latin.woff2(404) vendor/leaflet.markercluster/MarkerCluster.css(404) vendor/leaflet.markercluster/leaflet.markercluster.js(404) vendor/leaflet/images/layers-2x.png(404) vendor/leaflet/images/layers.png(404) vendor/leaflet/images/marker-icon-2x.png(404) vendor/leaflet/images/marker-icon.png(404) vendor/leaflet/images/marker-shadow.png(404) vendor/leaflet/leaflet.css(404) vendor/leaflet/leaflet.js(404) vendor/mnemonic/LICENSE.txt(404) vendor/mnemonic/mnemonic-bundle.js(404) vendor/nacl-fast.min.js(404) vendor/qrcode/LICENSE.txt(404) vendor/qrcode/qrcode.js(404) vendor/scrypt.min.js(404) vendor/transformers/LICENSE-transformers.js(404) vendor/transformers/ort-wasm-simd-threaded.asyncify.mjs(404) vendor/transformers/ort-wasm-simd-threaded.asyncify.wasm(404) vendor/transformers/transformers.min.js(404)
+2026-12-14 14:23:24 [INFO] Propagation: 0/2 station(s) sert la nouvelle version
+2026-12-14 14:23:24 [ERROR] Aucune station ne sert le CID QmehH34ZMdG7ujZdsT8Tcqzua6HWAN4ttDKMgweefJvRH1 : DNSLink inchangé (relancer plus tard, ou --force-dns)
+2026-12-14 14:23:24 [ERROR] Déploiement interrompu (journal: /home/fred/workspace/AAA/map.astroport.one/deploy_ipfs.log)
+2026-12-14 14:37:25 [INFO] === Déploiement G1v1map (dns=true, zone=astroport.one, sub=map) ===
+2026-12-14 14:37:25 [INFO] Contrôles préalables OK (ipfs 0.40.0)
+    13:37:25 /home/fred/workspace/AAA/map.astroport.one/g1.json : 19083 entrées, instantané du 2026-12-14T13:23:01Z
+    13:37:26 Encodeur SS58 : 99.2 % de concordance sur 19073 paires (le reste : clés migrées)
+    13:37:26 Lecture des profils Cesium+…
+    13:37:26   Cesium+ : 235 profils (curseur 1797168181)
+    13:37:26 Lecture des identités (Squid)…
+    13:37:28   Squid https://indexer.duniter.org/v1/graphql : 18544 identités dont 5624 membres
+    13:37:28 Adresses v2 : 19081 déjà valides, 0 reconstituées depuis une clé v1 (0 par la clé, 0 par le nom d'identité, 0 par simple encodage), 2 valeurs inexploitables laissées telles quelles
+    13:37:28 Doublons fusionnés: 0 identités (0 entrées en moins)
+    13:37:28 Profils mis à jour: 234, ajoutés: 1, membres v2 actuels dans le fichier: 5206
+    13:37:28 Taille: 8.9 Mo (avant: 8.9 Mo)
+    13:37:29 Écrit: /home/fred/workspace/AAA/map.astroport.one/g1.json
+2026-12-14 14:37:29 [INFO] données: 13:37:28 Profils mis à jour: 234, ajoutés: 1, membres v2 actuels dans le fichier: 5206
+2026-12-14 14:37:29 [INFO] données: 13:37:28 Taille: 8.9 Mo (avant: 8.9 Mo)
+2026-12-14 14:37:29 [INFO] Données rafraîchies en 4 s
+    13:37:29 G1FabLab #monnaie-libre : 55 contributeurs ; 263.33 €/mois récurrents ; il en reste 245 sur 300 (18.3 %)
+    13:37:29 Écrit collective.json
+2026-12-14 14:37:30 [INFO] collectif: 13:37:29 G1FabLab #monnaie-libre : 55 contributeurs ; 263.33 €/mois récurrents ; il en reste 245 sur 300 (18.3 %)
+    13:37:30 9204 comptes géolocalisés à dater
+    13:37:30 Lecture sur https://indexer.duniter.org/v1/graphql…
+    13:37:34 18955 identités, 17257 événements d'adhésion
+    13:37:35 Types d'événements vus : {"Creation":3832,"Removal":1356,"Renewal":2499}
+    13:37:35 6861/9204 comptes datés ; début 2017-03-08, passage v2 2026-03-07
+    13:37:35 Écrit timeline.json (0.50 Mo)
+2026-12-14 14:37:35 [INFO] chronologie: 13:37:35 6861/9204 comptes datés ; début 2017-03-08, passage v2 2026-03-07
+2026-12-14 14:37:35 [INFO] chronologie: 13:37:35 Écrit timeline.json (0.50 Mo)
+2026-12-14 14:37:35 [INFO] Chronologie prête en 5 s
+    13:37:35 16844 entrées indexables, 16843 vecteurs réutilisés, 1 à calculer
+    13:37:36 Chargement du modèle…
+    13:37:40   1/1 (0 s)
+    13:37:40 Calcul terminé en 0 s
+    13:37:41 Écrit vectors.bin (6.5 Mo), vectors.ids.txt, vectors.meta.json
+2026-12-14 14:37:41 [INFO] vecteurs: 13:37:35 16844 entrées indexables, 16843 vecteurs réutilisés, 1 à calculer
+2026-12-14 14:37:41 [INFO] vecteurs: 13:37:41 Écrit vectors.bin (6.5 Mo), vectors.ids.txt, vectors.meta.json
+2026-12-14 14:37:41 [INFO] Index vectoriel prêt en 6 s
+2026-12-14 14:37:43 [INFO] Compression de g1.json : 8934887 -> 3090285 octets
+2026-12-14 14:37:44 [INFO] Compression de timeline.json : 499882 -> 301416 octets
+2026-12-14 14:37:44 [INFO] README: CID de la version précédente: QmehH34ZMdG7ujZdsT8Tcqzua6HWAN4ttDKMgweefJvRH1
+2026-12-14 14:37:44 [INFO] Copie propre: 80 fichiers, 177M
+    QmcSTHz2LJqosZdcSMojDFzfDZdYDo1JC8JKMdJYYXu1oh
+    QmWg5VpVrsSgYeNxxTCii9vQaQGuR4zJGNHuW6qjA3Tsg1
+    QmSHjC5JmK5BTmEPUqU6kq8KZjDp9nrsCCoA2fm2ajXCnP
+    QmVoL4SRin624FC14NzczUwiXinDoh5yZfGDfNVCcbiw7e
+    QmTpvdbC3GjSk6YHTCVBG6DM6XKHmudwLr3EmnwYXdj6cx
+    QmaoiUsQfi5yGuvW6Txbpm9DjA7P7ggmq3L2muA8qRiD1x
+    QmYkbsqNCm4Djc4PzsHQn8enbKSAV8z9pxVvxaEoiPcpog
+    QmVkDdBF5ARqh8ZqrmcJUwxka9D1Jm49oPki8qPeeFgYwz
+    QmZGjL6y85bgRnEMDXUavD5cvv56WWT699tnoxHjbnnrqZ
+    QmcUXUB4eCHUUJtj9YrT13kUexkNB8QHVZ2vTxzpCaYNPf
+    QmcJcAUE1ASqx2s6CTLUCufyfXjAsC7gisNWuR6iRqAKAs
+    QmZYSmJkYWvSd1hhvhsV9Rw47dwRWiqSDEMq7qT1YQiWy8
+    QmXXMLWkn9gWPNAXNEWuh1JHHnyQLrAobX4xVhVJma7M5o
+    QmS5jNCAYXaequPMX6pYV27yuhknZuR8cUj7t5VMKiVN3W
+    QmSBtTsbEreF41fCPuBmLVVp71heQSp5Paut19i194rJFe
+    QmUT7BS2svBUjdNbUmSsPJ3fzTSqZ1rRMAkQPPmvv5A6c1
+    QmaG7ZTxhySB2cqeg3b9jxmjxTrBygPwJjrJAHSj3EoG33
+    QmTd6VVb2F7GfkvKMuZq1pnRSY9Rjn5FKL791Q8movsmCb
+    QmUSnYHd7tuXU1NYEfhsczK9UogUWxC7knmzGFJzs4RrJk
+    Qmf2WpYCNb57XbbP3UUyAkcYTSU92fvrYucKUEh8fwG8Lm
+    QmfAGLypYSeyVcPeouSyvaqFq6FnkZA3gckcRcHJJEDRT4
+    Qme7P3ZmEamYhxa3pFMNNi1mMhTtHsgZKDzBNzojMnjxqK
+    QmP9nVbi7xVnuCFyP7sqfKXRiqYJaTuc84MHyLsruzkEWE
+    QmPPcWs9CUtUkPF47uH8JownwK6uYKk3Qg31CQw8oVMJTs
+    QmSXwqQbqxz4J7Q1Uaw1hqLjXQmFhW9GK41SxXDi6tf3GU
+    Qma3CFv3626f5UzFoWYSF8iqX3QPNA6yr7ZgrgaJw7Gb5a
+    QmW1kP2Jw4qxpKjbsmb9SorhrH4iSJjhB1mZAkSgbDApdP
+    QmTzcDQCMu8uFfKLfizUmCGHkfsPAimUrJS1h6PhWPhQYk
+    QmV5EvvX9mK9SPoRvND69yS8RdB7ikF7rsJBdeF4xZ36yB
+    QmNVtLNR6aBmreYpybTL4pNUuJEAkW5ztjJro7Z27MRGyd
+    QmZphBHNYenwgMd71PyxBG4LKDR3UBYqPjD34pxw65AvUe
+    QmWVYY4fzg86SXbHGfgvCWxamjEC851rUrFDqeqX4oXaMh
+    QmWxQr3m55ra6oDLpS9QyQ6G2LfYmDXBsQ9iSgJbBnDBMQ
+    QmUx3Usd38Ye1DpbBjWd8Dt9q3KbWRnrBK2Uh5JGAy9zsH
+    QmTfKbQEXYHjQKDNGCxdSaf2DV9RnV9RKSRqHUCSKE8fsJ
+    QmddkptTxgA2gHToC7v8yiCgyXjuBfiJb9yKmcNAUJAHmb
+    QmVhdJQBEoLMo5rJdPbLbiGA6NH9iWVzNea1hicwa2Bycj
+    QmSH5UQSFP3sD2Pv9YbiRypDsT4tCQFJDhSJYSyKhRWuix
+    QmRF86U9sEW4zuMHgx5ZehDfQr4Hwb69QnmmgQDCRwYZZt
+    QmU8AsKSUK2qfsZDd4gG93CfH9Wiw95xa2RuhAEKQSqsuV
+    QmZ19gyexgdg3grBadhRAjC5P4g7iDXKfTDk17yfoRKLkY
+    QmPfBbGRCHgug2HKXJY49RyDFPmQxyfjrUjP1G1nWgfuoc
+    QmcySs8r7qXgWLkBBnaBAUYqRBoSd7rzaC8kpDHQajYSAH
+    QmWKhJthd4gmS4yK9V9CTZAYnhgFhksz4gfLzipYLRPByY
+    QmcEAoDcDzKfvRYXTLRS6n2EDSeRh3DzSUARxzUp4GjTBK
+    QmZqMHEikfa9cevs8BuCGUvsiGjFu5H4uPGJ13Ak9s9See
+    QmSFtxazNZvE8PMCUaHHvCPbxGLNDFKYumB1MfvTtT4QdN
+    Qmb9kse4H3ymNfvyMCKqbDdHM9GcWmb5uW5aM7CFFApofr
+    QmXDB8HAyvjosPJGHTtxetauQ4TC5F3TYYJwzgF7F55PZ5
+    QmeiGyoCh9BAa33hRDcb6AzRRWQnyMkayMr4Sph4Za3KEp
+    QmTingsDxJfMULjEEBat4Qo1GdbXhQrvBAhRZipY4UxbPg
+    QmajabdgvjhpALa5tD3SVPo3eo16UgZyRRY69dZWv4ByXQ
+    Qma7qptj6sqTRoaUDmfcNYuxSEiANzW9ybKXVQrjfg3oT3
+    QmYcSNNVQ33ayLJXogsZefd5MSGoTsM1FTtkSkdVzBg8p4
+    QmQ6ETYWwGAPdyrXDpFTtqoeMBDi1epBKQovRRvBPC9bNa
+    QmS6QUjhdByc11JGFAR673giLykh6jTe425KqAVeCrZjA7
+    QmaEWWgmnyS9NP1jzDBCMTatrJ1y9EUMxHyX1vXC1TCkNj
+    QmSDhdQRZT4hj9Yhty8dwChyCAYUvrcvqTXvYwmi73gicK
+    QmQpetXD9bi2QbtycDmrXMR5SEKBEB6jUKTaPEDafhhzdr
+    QmUickiR1qFFZFLCAn2GmNk6tsddYii5C72ii6UAKKyyua
+    QmYGrNe8JLZk3QW3WmPpB71rKbQv7gDot6ztSFymzwemXm
+    QmQ3t7tASaPCQXC9ZvmyXaSMES6o9DRbmKQLStvR7yVRfR
+    QmbY4yRYmB4oD2jJhPATQF8PcaTBog6HEebnqoEPaWri3C
+    QmXPajpAedycgBWzDa5FS1GSgPQS4K96nfnwhU2qLXrYt9
+    QmW7tJTLF9rxzQE4Ucb6uxJkfSiDgq9i8C52EcNa2wRegW
+    Qme4cZyuPLWAkgWMuxXNEH9ZGYiXtyAMUA5owmRg23KTYm
+    QmX8Q9K5pnZgD2ityZ71PEskJ6Q4ANof1sSAakv3CUNWng
+    QmUYtUg8oaw5b1T8msZMCxAitcMwQ9a2YoCd9r9f6PoFW7
+    QmSTo2FCaAhpztsjTCBf6k2XPHmu9JHTztdYpwMJEoUtjr
+    QmSTKTqtMnHmWdzKPvaeNKG6rYJXjZqHNTGbeimvrsarUT
+    QmSSXGYa6HDXmQZqAvw2BYyrSQhoUKdgVzr677tKhm36dR
+    QmdYucv4trvoBeRXxRSLBUG93PsmKAGHFKCmzadXKKSsip
+    QmYViF2hLYdc5bYmDrMabkdia2cLiRYKhoqj8fEB1rm5s8
+    QmXPQFEbpAPNz1dxPLFtBMAH6UMxpQmwoooxLVYZ4STu2v
+    QmTT56EQV2e7YTWE6vqrmLyhWMVpp3xnG73tyuCnRwtZzc
+    QmaSgbYY4HGtmGDGD8uu2rpynX3M7YUZRP7XE6e3jSmN33
+    QmaT3xHrXWoufEMt2DgNH6TTCdG533Z4izFq4H2E71pPJB
+    QmTiQGTx2wc5pDrQGorczZvthSdj8iXDc7axPYoAKwZ5Bf
+    QmebNmrUdJUL4KDaA99bVEo4ZD34wpP7JYEDEJ5Cz7N7jx
+    QmNVGFgCWdrcnjrQwYg1RD9FruUqy67Fe3ujfHe4d1QJ8M
+    QmfVG88J6W6XQzv2S8sX5YKe61RQjJaP5154i9dxwP5VTN
+    QmatYGG4iUauDfXVnRC43M4gx3AED2UeriN8x3sn2aHQw2
+    QmbEc6q86NckvJ6isNXviM2e1D2ZazCB5yPk6R68EvrmRn
+    QmQMnb2vSR1qGpkKnchpmA86eoyF4inac5pJFei6Q5wk7Y
+    QmX9rJvPwHLathKTUQCgKLKtzTSaTqSBr1doZHxBi7bDgm
+    QmSRG8bmJt2GxgHra2gjR3LkKw6QiARfcESNQ1oj3W5nNc
+    QmNaZw7rxMRgnENSwjY1u6Z69wcszV51oZzPPNXNGCS9CL
+    QmbeaPWrbPjkW96FTVR6VoX8MjzPGpAZG3chsxDQkmxb6S
+    QmXZUKrANzashzLvN7t7sdq8unmgzutg4Tv5vN6cjFznsG
+    Qme2MbQkwa15ip8omfM1JSBwX5XNYdGXMVveA92uC4PxfQ
+    QmQWtTW6fcrcUoVehxMixppQSckPDXc7kvzB97apdZa3VX
+    Qmcebs7DdM7zrYpubxAKz5f2DYqR99bSxxfranfops9ADy
+    QmRmUcyYnCfEhTerKE1rHVZ3JHbTBq6AX3DX1AJiZzjKFT
+    QmZuRhqFoqxKkYuypyJh9tPADJE3drnoWfE7abGJBCFPMW
+    QmNkdoVShhKvcYKmb5cSRvRgjD98DkB4a2DPsANiRTZdZr
+    QmSLiiDRM8udEFgPhaw75AXj19q579ejwMqvod7BzApnuT
+    QmWE4bsNwY9uGErs49W8e4nBg4BWt1AbRGemQgwLvRaTbR
+    Qmd6Ta6jSar5swRDGETR38myRhWuhNuCaTzKJkkSx6CeBg
+    QmUr9Ri24DFyjzycMSBNHFEhEc1ikVYgZyTaQjtdqcRSnt
+    QmPmUtr7TNVx2qhNZexEhHbFkX8BiSXtiiDpPsRjyKTgCm
+    QmcDTUdJzqjFHqd9kghf4oYTvm1TtrDqiMfdP7vszDDKQ4
+2026-12-14 14:37:46 [INFO] ipfs add OK en 2 s, CID: QmcDTUdJzqjFHqd9kghf4oYTvm1TtrDqiMfdP7vszDDKQ4
+2026-12-14 14:37:46 [INFO] Aperçu local: http://127.0.0.1:8080/ipfs/QmcDTUdJzqjFHqd9kghf4oYTvm1TtrDqiMfdP7vszDDKQ4/
+2026-12-14 14:37:46 [INFO] Propagation vers 5 station(s) (connexion 8 s, requête 180 s, station 900 s):
+2026-12-14 14:37:47 [INFO]   astroport.guenoel.fr: https://astroport.guenoel.fr/ipfs/QmcDTUdJzqjFHqd9kghf4oYTvm1TtrDqiMfdP7vszDDKQ4/<fichier> (80 fichiers)
+2026-12-14 14:37:47 [INFO]   sagittarius.astroport.one: https://sagittarius.astroport.one/ipfs/QmcDTUdJzqjFHqd9kghf4oYTvm1TtrDqiMfdP7vszDDKQ4/<fichier> (80 fichiers)
+2026-12-14 14:37:47 [INFO]   u.guenoel.fr (Kubo): https://u.guenoel.fr/ipfs/QmcDTUdJzqjFHqd9kghf4oYTvm1TtrDqiMfdP7vszDDKQ4/<fichier> (80 fichiers)
+2026-12-14 14:37:47 [INFO]   relay.guenoel.fr (Kubo): https://relay.guenoel.fr/ipfs/QmcDTUdJzqjFHqd9kghf4oYTvm1TtrDqiMfdP7vszDDKQ4/<fichier> (80 fichiers)
+2026-12-14 14:37:47 [INFO]   alien.copylaradio.com (Kubo): https://alien.copylaradio.com/ipfs/QmcDTUdJzqjFHqd9kghf4oYTvm1TtrDqiMfdP7vszDDKQ4/<fichier> (80 fichiers)
+2026-12-14 14:38:59 [INFO]   astroport.guenoel.fr (https://astroport.guenoel.fr): pas de passerelle /ipfs/<CID>/<fichier> ici (astroportd sans Kubo devant), ignorée
+2026-12-14 14:38:59 [INFO]   sagittarius.astroport.one (https://sagittarius.astroport.one): pas de passerelle /ipfs/<CID>/<fichier> ici (astroportd sans Kubo devant), ignorée
+2026-12-14 14:38:59 [INFO]   u.guenoel.fr (Kubo) (https://u.guenoel.fr): 80/80 fichiers servis en 67 s
+2026-12-14 14:38:59 [INFO]   relay.guenoel.fr (Kubo) (https://relay.guenoel.fr): 80/80 fichiers servis en 72 s
+2026-12-14 14:38:59 [WARN]   alien.copylaradio.com (Kubo) (https://alien.copylaradio.com): 64/80 fichiers, manquants: vendor/leaflet/images/layers.png(000) station-en-échec
+2026-12-14 14:38:59 [INFO] Propagation: 2/5 passerelle(s) sert la nouvelle version
+2026-12-14 14:38:59 [INFO] DNSLink: _dnslink.map.astroport.one -> /ipfs/QmcDTUdJzqjFHqd9kghf4oYTvm1TtrDqiMfdP7vszDDKQ4 (plugin dnslink : ovh-me)
+    ERREUR : coopérative « origin » : OVH_APP_KEY / OVH_APP_SECRET / OVH_CONSUMER_KEY absents (Ma station › Économie › Régie, Configuration coopérative : sur ORIGIN ils restent sur la station, jamais publiés ; ou variables d'environnement)
+2026-12-14 14:39:00 [INFO] ovh-me: ERREUR : coopérative « origin » : OVH_APP_KEY / OVH_APP_SECRET / OVH_CONSUMER_KEY absents (Ma station › Économie › Régie, Configuration coopérative : sur ORIGIN ils restent sur la station, jamais publiés ; ou variables d'environnement)
+2026-12-14 14:39:00 [ERROR] Erreur à la ligne 369
+2026-12-14 14:39:00 [ERROR] Déploiement interrompu (journal: /home/fred/workspace/AAA/map.astroport.one/deploy_ipfs.log)

@@ -13,6 +13,9 @@ LOG_FILE="${LOG_FILE:-$HERE/deploy_ipfs.log}"
 SITE_FILES=(index.html activites.html assets LICENSE README.md g1.json timeline.json collective.json css js vendor models vectors.bin vectors.ids.txt vectors.meta.json)
 # Annuaires de stations astroportd (GET /api/v1/stations), séparés par des espaces
 STATION_SEEDS="${STATION_SEEDS:-https://qo-op.com https://relay.qo-op.com}"
+# Passerelles Kubo (chemins /ipfs/<CID>/<fichier>) à remplir en plus des stations de l'annuaire, séparées par des espaces.
+# Une station astroportd ne sert que /ipfs/<cid> (un blob seul) : ses sous-chemins passent par un Kubo derrière un nginx.
+IPFS_GATEWAYS="${IPFS_GATEWAYS-https://u.guenoel.fr https://relay.guenoel.fr https://alien.copylaradio.com}"
 CONNECT_TIMEOUT="${CONNECT_TIMEOUT:-8}"
 PROPAGATE_TIMEOUT="${PROPAGATE_TIMEOUT:-180}"
 STATION_TIMEOUT="${STATION_TIMEOUT:-900}"
@@ -58,6 +61,7 @@ Variables d'environnement:
   OVH_COOP       coopérative dont on utilise la clé OVH (si la station en a plusieurs)
   LOG_FILE       fichier de journal     (actuel: ${LOG_FILE})
   STATION_SEEDS  stations dont on lit l'annuaire /api/v1/stations (actuel: ${STATION_SEEDS})
+  IPFS_GATEWAYS  passerelles Kubo remplies en plus (actuel: ${IPFS_GATEWAYS:-aucune})
   CONNECT_TIMEOUT    délai de connexion curl, en s            (actuel: ${CONNECT_TIMEOUT})
   PROPAGATE_TIMEOUT  délai max d'une requête curl, en s       (actuel: ${PROPAGATE_TIMEOUT})
   STATION_TIMEOUT    délai max total par station, en s        (actuel: ${STATION_TIMEOUT})
@@ -87,7 +91,9 @@ modèle qu'à la première recherche sémantique. --no-vectors saute l'étape.
 Propagation: le CID n'est pas joignable depuis les passerelles publiques (ipfs.io),
 seules les stations de la constellation le servent. Après l'ipfs add, le script lit
 l'annuaire /api/v1/stations de \$STATION_SEEDS, relève l'adresse de chaque station astroportd et
-demande chaque fichier du site à travers sa passerelle /ipfs/. Chaque passerelle va alors chercher
+demande chaque fichier du site à travers sa passerelle /ipfs/, ainsi qu'aux passerelles Kubo de
+\$IPFS_GATEWAYS (une station astroportd seule ne sert pas les sous-chemins /ipfs/<CID>/<fichier> :
+elle est alors signalée « sans passerelle » et ignorée). Chaque passerelle va alors chercher
 les blocs sur ce nœud, la nouvelle version est donc disponible sur toute la
 constellation. Les stations sont interrogées en parallèle, un échec n'arrête pas
 le déploiement (avertissement dans le journal). Si aucune station ne sert le nouveau
@@ -177,6 +183,11 @@ for s in d.get("stations", []):
         case " ${gws[*]} " in *" $url "*) continue ;; esac
         gws+=("$url"); names+=("$host")
     done < <(printf '%s' "$rows" | sort -u)
+    for url in $IPFS_GATEWAYS; do
+        url="${url%/}"
+        case " ${gws[*]} " in *" $url "*) continue ;; esac
+        gws+=("$url"); names+=("${url#https://} (Kubo)")
+    done
     [ "${#gws[@]}" -gt 0 ] || { log WARN "Propagation: aucune station dans l'annuaire de: $STATION_SEEDS"; return 0; }
     log INFO "Propagation vers ${#gws[@]} station(s) (connexion ${CONNECT_TIMEOUT} s, requête ${PROPAGATE_TIMEOUT} s, station ${STATION_TIMEOUT} s):"
     for i in "${!gws[@]}"; do log INFO "  ${names[$i]}: ${gws[$i]}/ipfs/$cid/<fichier> ($(printf '%s\n' "$files" | wc -l) fichiers)"; done
@@ -192,6 +203,9 @@ for s in d.get("stations", []):
                     --max-time "$PROPAGATE_TIMEOUT" "${gws[$i]}/ipfs/$cid/$path" || true)
                 if [ "$code" = "200" ]; then
                     ok=$((ok + 1))
+                elif [ "$code" = "404" ] && [ "$ok" -eq 0 ] && [ "$path" = "$(printf '%s\n' "$files" | head -1)" ]; then
+                    # Dès le premier fichier : cette adresse n'a pas de passerelle /ipfs/<CID>/<chemin> (astroportd seul, sans Kubo devant).
+                    fail="sans-passerelle"; break
                 else
                     fail="$fail $path($code)"
                     # 000 (pas de réponse) ou 5xx (passerelle en erreur) : inutile d'insister sur les autres fichiers
@@ -208,13 +222,15 @@ for s in d.get("stations", []):
         IFS='|' read -r okn secs bad < "$tmp/$i"
         if [ "$okn" -eq "$total" ]; then
             log INFO "  ${names[$i]} (${gws[$i]}): $okn/$total fichiers servis en ${secs} s"; good=$((good + 1))
+        elif [ "$bad" = "sans-passerelle" ]; then
+            log INFO "  ${names[$i]} (${gws[$i]}): pas de passerelle /ipfs/<CID>/<fichier> ici (astroportd sans Kubo devant), ignorée"
         else
             log WARN "  ${names[$i]} (${gws[$i]}): $okn/$total fichiers, manquants:${bad:- ?}"
         fi
     done
     rm -rf "$tmp"
     SERVED=$good
-    log INFO "Propagation: $good/${#gws[@]} station(s) sert la nouvelle version"
+    log INFO "Propagation: $good/${#gws[@]} passerelle(s) sert la nouvelle version"
 }
 
 # Crée le CNAME <sub>.<zone> -> <zone> s'il manque (plugin dnslink : ovh-me host). Le TTL est celui d'ovh-me (0 : visible tout de suite).

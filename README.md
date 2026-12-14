@@ -25,12 +25,17 @@ publié sur **IPFS** sous le nom `map.astroport.one`.
 | **Voir ce qui est près de moi** | Mode *CoeurBox*, bouton **📍 Près de moi** : la carte classe les stations par distance. Votre position reste dans le navigateur. |
 | **Contacter un membre** | Ouvrez sa fiche : elle propose les moyens qu'il a **lui-même** déclarés (courriel, téléphone, Telegram, Signal, Matrix, forums…), et une **carte postale** à imprimer. |
 | **Ne voir que les membres joignables** | *Plus de filtres › Joignable par* : une case par moyen de contact réellement présent, avec son effectif. |
+| **Trouver les stations d'une UPlanet Ẑen** | Mode *CoeurBox*, menu **Toutes les UPlanet Ẑen** : choisissez une monnaie (« Â Âstro »…) pour ne voir que les stations qui la servent. Chaque UPlanet est reconnue par son empreinte : deux UPlanet de même nom restent distinctes (le début de l'empreinte est ajouté au nom). |
+| **Lire ce que publient les membres** | Onglet **Publications** (ou `?news` dans l'adresse) : les derniers articles des sites des MULTIPASS, du plus récent au plus ancien, lus chez chaque station (`GET /api/v1/sites`). Seuls apparaissent les membres qui l'ont demandé (case *Sur la carte des UPlanet* de leur blog, décochée par défaut). Chaque article s'ouvre sur le site de son auteur. |
 | **Rejoindre une station** | Mode *CoeurBox*, choisissez une station, bouton **MULTIPASS** : vous arrivez sur sa page d'inscription. |
+| **Suivre un Ğ1Billet traçant** | Cochez **🧭 Billets traçants** : chaque billet dont l'émetteur a activé le carnet de route montre son parcours en pointillés, une épingle par étape (note, photo, lien de blog laissés par ceux qui l'ont eu en main). Cliquez une épingle pour la lire. |
 | **Revivre l'histoire de la Ğ1** | Bouton **Play** : les comptes s'allument à leur entrée dans la toile de confiance et s'éteignent à leur sortie, de mars 2017 à aujourd'hui. |
 | **Faire connaître la carte** | Bouton **Partager** : le lien officiel `https://map.astroport.one/` est copié, jamais une adresse de passerelle. |
 | **Soutenir** | **Embarquer** mène à l'Open Collective de la monnaie libre ; chaque contributeur, quel que soit son don, fait baisser le compteur de places. |
 
 ### Deux couleurs, deux mondes
+
+La carte s'ouvre sur les **stations Astroport.ONE** (onglet de gauche) ; l'onglet **Membres Ğ1** est à droite. Le lien `https://map.astroport.one/?g1` ouvre directement les membres Ğ1.
 
 - **Mode Membres Ğ1** : **violet** = membre actuel de la toile de confiance Duniter v2 ; **turquoise** = autre profil Ğ1.
 - **Mode CoeurBox astroportd** : cœur **rose** = station en ligne ; **gris** = injoignable ; **bleu** = joignable seulement par
@@ -52,16 +57,33 @@ Pour contacter quelqu'un, la fiche garde les liens qu'il a lui-même publiés ; 
 
 ---
 
+## Billets traçants : ce que la carte montre, et ce qu'elle ne montre pas
+
+La couche **🧭 Billets traçants** lit les **carnets de route** publics des Ğ1Billets : un événement Nostr `kind 30856` par étape,
+signé par la coopérative de l'UPlanet et lu **sans compte** sur les relais ORIGIN (l'hôtel `wss://relay.qo-op.com` et ses deux gîtes `astroport.guenoel.fr` et `sagittarius.astroport.one`, plus un `?relay=wss://…`, 4 au plus : un relai en panne n'efface pas la couche, les doublons sont fusionnés). Chaque station publie une étape sur **tous** ses relais ORIGIN (`ORIGIN_RELAY`, `--relay`).
+
+- **Public** : la date, la note (280 caractères), le lien de blog (`https://` seulement), la photo (JPEG réduit, sans ses
+  métadonnées) et la **position arrondie à ≈ 1 km**. Celui qui laisse une étape est prévenu, avant, que tout cela devient public.
+- **Jamais sur la carte** : la **position exacte**, que le porteur peut donner à l'émetteur seul (événement chiffré pour lui),
+  et l'identité du porteur (aucun compte n'est requis pour laisser une étape).
+- **Modération** : l'émetteur peut retirer une étape de son billet depuis son application ; elle disparaît alors de la carte.
+- **Limite connue** : la page fait confiance au relai pour livrer des événements authentiques (leur signature n'est pas
+  re-vérifiée dans le navigateur). Tout ce qui en vient est traité comme une donnée non fiable : types vérifiés, aucun HTML
+  inséré, liens `https://` uniquement (`node tool/test_billets.mjs`).
+
 ## Ce que la carte sait des stations
 
 La carte lit les **balises** que chaque station astroportd publie sur le relai ORIGIN (`wss://relay.qo-op.com`,
 kind 30850), garde la plus récente de chacune (vue depuis moins de 8 jours) et les regroupe par **UPlanet**.
 
-| Entrée de la liste | Ce qu'elle montre |
-|---|---|
-| **ORIGIN** | le bac à sable ouvert : les stations de l'UPlanet ORIGIN |
-| **Âstro** (UPlanet Â, annuaire `astro.astroport.one`) | la constellation de la coopérative, qui héberge les fichiers de ses membres ; tant que son annuaire ne répond pas, la carte affiche le compteur de places restantes |
-| une entrée par autre UPlanet | ses stations ouvertes |
+La liste ne montre plus qu'**ORIGIN**, le bac à sable ouvert où toutes les stations s'annoncent. Les UPlanet Ẑen (l'UPlanet Â
+« Âstro » de la coopérative, les caisses des collectifs) ne sont plus listées à part : chaque station ORIGIN affiche **les
+monnaies coopératives qu'elle sert aussi** (« Â Âstro »). La carte les lit dans l'étiquette `uplanet:currencies` de sa balise
+(astroportd ≥ 2.6.3), dans les balises de ces UPlanet vues sur le relai ORIGIN, et dans les annuaires des coopératives connues
+(`COOP_DIRECTORIES`, aujourd'hui `astro.astroport.one`), rapprochés par PeerID (une station garde le même dans chaque UPlanet).
+
+Une station qui n'a **pas réémis sa balise depuis plus de 12 heures** (elle en publie une toutes les 6 heures) reste montrée,
+en gris, en fin de liste et marquée « silencieuse, dernière annonce il y a … » ; le compte en tête de liste dit combien le sont.
 
 Une **fiche de station** donne : UPlanet, hébergement (« présente », ou « **Inscrite ici, hébergée ailleurs** » quand la
 machine est chez un hôte), dernière annonce, santé économique, logiciel, puissance, mémoire, disque libre, places, inscriptions
@@ -92,6 +114,7 @@ ni affiché. Les cellules géographiques (`UMAP_`, `SECTOR_`, `REGION_`) sont é
 | `data.geopf.fr` | validation d'adresse (le texte tapé est envoyé) | seulement dans la carte postale |
 | Indexeurs Squid | statut de membre | seulement si `g1.json` n'a pas `member_v2` |
 | `relay.qo-op.com`, stations, annuaires | balises et fiches de stations | seulement en mode CoeurBox |
+| stations astroportd | annuaire des sites (`/api/v1/sites`), photos et images des articles | seulement dans l'onglet Publications |
 | `njump.me` | lien « Profil Nostr » d'une ZEN Card | seulement si l'on clique |
 | passerelle IPFS du site | `g1.json`, vecteurs, modèle | toujours |
 

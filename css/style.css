@@ -627,18 +627,22 @@ details.contact-group .contact-toggle { display: inline-flex; margin-right: 12px
 
 /* ---- Commutateur de mode et panneau des stations Astroport.ONE ---- */
 .mode-switch {
-  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 12px 0 14px; padding: 4px;
+  position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; margin: 12px 0 14px; padding: 4px;
   background: #0a1413; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px;
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 .mode-thumb {
-  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px;
   background: linear-gradient(180deg, #5eead4, var(--g1)); box-shadow: 0 4px 14px rgba(45, 212, 191, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   transition: transform 0.28s cubic-bezier(0.3, 0.9, 0.3, 1), background 0.28s ease, box-shadow 0.28s ease;
 }
+/* Astroport.ONE à gauche (onglet de départ), membres Ğ1 à droite. */
 .mode-switch[data-mode="stations"] .mode-thumb {
-  transform: translateX(100%);
   background: linear-gradient(180deg, #ff9db0, #ff6b8a); box-shadow: 0 4px 14px rgba(255, 107, 138, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.mode-switch[data-mode="people"] .mode-thumb { transform: translateX(100%); }
+.mode-switch[data-mode="news"] .mode-thumb {
+  transform: translateX(200%); background: linear-gradient(180deg, #fde68a, #f59e0b); box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 .mode-tab {
   position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 6px 10px;
@@ -646,6 +650,9 @@ details.contact-group .contact-toggle { display: inline-flex; margin-right: 12px
   text-align: left; cursor: pointer; transition: color 0.2s ease;
 }
 .mode-tab svg { flex: none; }
+/* Trois onglets : l'icône au-dessus du libellé, pour que chacun tienne en entier, même à 400 px. */
+.mode-switch .mode-tab { flex-direction: column; gap: 2px; padding: 5px 4px; font-size: 0.74rem; text-align: center; border-radius: 18px; }
+.mode-switch .mode-thumb { border-radius: 18px; }
 .mode-tab:hover { color: var(--ink); }
 .mode-tab.is-active, .mode-tab.is-active:hover { color: #06201c; }
 .mode-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -678,6 +685,9 @@ details.contact-group .contact-toggle { display: inline-flex; margin-right: 12px
 
 .stations-bar { flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #stations-status { font-size: 0.78rem; color: var(--ink-dim); }
+/* Filtre « UPlanet Ẑen servie » : même allure que les boutons de la barre, zone de pouce ≥ 44 px. */
+.stations-plane { min-height: 44px; max-width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel, transparent); color: var(--ink); font: inherit; font-size: 0.85rem; }
+.stations-plane[hidden] { display: none; }
 .stations-list { display: flex; flex-direction: column; gap: 2px; }
 .result-card--station .result-badge { background: rgba(255, 107, 138, 0.18); color: #ff6b8a; }
 .result-card--stationOff .result-badge { background: rgba(138, 143, 152, 0.2); color: #8a8f98; }
@@ -796,3 +806,31 @@ details.contact-group .contact-toggle { display: inline-flex; margin-right: 12px
 .msg-tab[aria-selected="true"] { color: var(--ink); border-color: #2dd4bf; background: rgba(45, 212, 191, 0.12); }
 .msg-warn { font-size: 0.82rem; margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid #f2a541; background: rgba(242, 165, 65, 0.1); }
 #msg-wallets .msg-conv-preview { word-break: break-all; font-family: ui-monospace, monospace; }
+
+/* QR de la clé publique : fond blanc même en thème sombre, sinon les téléphones ne le lisent pas. */
+.pubkey-qr { margin: .6rem 0 .2rem; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+.pubkey-qr svg { width: 168px; height: 168px; padding: 10px; background: #fff; border-radius: 6px; }
+.pubkey-qr figcaption { font-family: var(--font-body); font-size: .8rem; color: var(--ink-dim); }
+
+/* Billets traçants : épingles et fenêtre d'une étape (js/billets.js). */
+.trail-pin { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e11d74; color: #fff; font-size: 14px; line-height: 1; box-shadow: 0 0 0 2px #fff; }
+.trail-pin.is-last { width: 28px; height: 28px; font-size: 16px; }
+.trail-pop { max-width: 260px; }
+.trail-pop p { margin: .4rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.trail-img { display: block; max-width: 100%; border-radius: 6px; margin-top: .4rem; }
+
+/* ---- Publications : derniers articles des sites des MULTIPASS ---- */
+.news-panel[hidden] { display: none; }
+.news-panel { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.news-list { display: flex; flex-direction: column; gap: 10px; }
+.news-card {
+  display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 10px 12px; border-radius: 12px; color: inherit; text-decoration: none;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); transition: border-color 0.2s ease, background 0.2s ease;
+}
+.news-card:hover, .news-card:focus-visible { border-color: rgba(245, 158, 11, 0.6); background: rgba(245, 158, 11, 0.06); outline: none; }
+.news-card h3 { margin: 0 0 4px; font-size: 0.95rem; line-height: 1.25; color: var(--ink); }
+.news-card p { margin: 0; font-size: 0.82rem; line-height: 1.35; color: var(--ink-dim); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.news-thumb { width: 76px; height: 76px; border-radius: 8px; object-fit: cover; background: rgba(255, 255, 255, 0.06); }
+.news-by { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.75rem; color: var(--ink-dim); }
+.news-by img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.news-empty { color: var(--ink-dim); font-size: 0.88rem; line-height: 1.45; }

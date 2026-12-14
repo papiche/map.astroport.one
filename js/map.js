@@ -15,7 +15,8 @@ export const KIND_COLORS = {
 const GLYPHS = { member: 'Ğ1', g1: 'Ğ1', station: '♥', stationOff: '♥', stationMesh: '♥' };
 
 export function kindOf(entry) {
-  if (entry.source === 'station') return entry.p2pOnly ? 'stationMesh' : entry.online === false ? 'stationOff' : 'station';
+  // Silencieuse (pas de balise depuis plus de 12 h) : grise, comme une station injoignable.
+  if (entry.source === 'station') return entry.silent || entry.online === false ? 'stationOff' : entry.p2pOnly ? 'stationMesh' : 'station';
   return entry.isMemberV2 === true ? 'member' : 'g1';
 }
 

@@ -3,12 +3,14 @@ import { fetchUpdatedProfiles, applyProfiles } from './live.js';
 import { SearchIndex } from './search.js';
 import { MapView, kindOf } from './map.js';
 import { TimelinePlayer, loadTimeline, attachTimeline, isActive } from './timeline.js';
-import { SERVERS, loadStations, isReachable, loadMultipass, attachMultipass, loadConstellations, constellationData, loadCharter, stationRelays, DEFAULT_CHARTER_URL, ORIGIN_SWARM } from './stations.js';
+import { SERVERS, loadStations, isReachable, loadMultipass, attachMultipass, loadConstellations, constellationData, loadCharter, stationRelays, DEFAULT_CHARTER_URL, ORIGIN_SWARM, addCurrencies, loadCoopCurrencies, originRelays, addPlanes, planeLabels, servingPlane } from './stations.js';
 import { loadCollective } from './collective.js';
+import { loadSites } from './sites.js';
 import { describeChannel, canonicalType, channelLabel, CHANNEL_GROUPS } from './channels.js';
-import { openCard } from './postcard.js';
+import { openCard, qrSvg } from './postcard.js';
 import { ensureModel, embedQuery, loadVectorIndex, rankEntries, isModelReady } from './semantic.js';
 import { fetchCurrentMembers, applyMembership } from './members.js';
+import { TrailsLayer } from './billets.js';
 
 const els = {
   loading: document.getElementById('loading'),
@@ -186,6 +188,9 @@ function renderDetail(entry) {
   const techRows = [];
   if (entry.uid) techRows.push(detailRow('Identifiant', escapeHTML(entry.uid)));
   if (entry.pubkey) techRows.push(copyableRow('Clé publique', entry.pubkey));
+  // QR de l'adresse seule : un portefeuille Ğ1 (Ğecko, Cesium², zelkova) la flashe pour payer ce membre.
+  const qr = entry.pubkey ? qrSvg(entry.pubkey) : '';
+  if (qr) techRows.push(`<figure class="pubkey-qr">${qr}<figcaption>Flashez pour payer en Ğ1</figcaption></figure>`);
   if (entry.lat != null && entry.lon != null) {
     techRows.push(copyableRow('Coordonnées', `${entry.lat}, ${entry.lon}`));
   }
@@ -251,13 +256,16 @@ const HEALTH = { healthy: 'saine', warning: 'à surveiller', critical: 'en diffi
 /** Fiche d'une station astroportd : capacités et adresses publiques, sans donnée personnelle. */
 function renderStationDetail(entry) {
   const parts = [];
-  const status = entry.p2pOnly ? ['mesh', 'Maillage P2P'] : entry.online === false ? ['offline', 'Injoignable'] : entry.online ? ['online', 'En ligne'] : ['offline', 'État inconnu'];
+  const status = entry.silent ? ['offline', 'Silencieuse depuis plus de 12 h'] : entry.p2pOnly ? ['mesh', 'Maillage P2P'] : entry.online === false ? ['offline', 'Injoignable'] : entry.online ? ['online', 'En ligne'] : ['offline', 'État inconnu'];
   parts.push('<span class="detail-badge detail-badge--station">CoeurBox Astroport.ONE</span>');
   parts.push(`<span class="detail-badge detail-badge--${status[0]}">${status[1]}</span>`);
   parts.push(`<h2 class="detail-title">${escapeHTML(entry.title)}</h2>`);
 
   const rows = [];
   if (entry.uplanet) rows.push(detailRow('UPlanet', escapeHTML(entry.uplanet)));
+  // UPlanet Ẑen servies, chacune avec le début de son empreinte : deux UPlanet de même nom restent distinctes.
+  if (entry.planes?.length && (entry.planes.every((p) => p.name) || !entry.currencies?.length)) rows.push(detailRow('UPlanet Ẑen servies', escapeHTML(entry.planes.map((p) => `${p.name ? `${p.symbol} ${p.name}` : 'UPlanet sans nom'} (${p.fp.slice(0, 8)})`).join(', '))));
+  else if (entry.currencies?.length) rows.push(detailRow('Monnaies coopératives', escapeHTML(entry.currencies.map((c) => (c.symbol ? `${c.symbol} ${c.name}` : c.name)).join(', '))));
   if (entry.present === false) rows.push(detailRow('Hébergement', 'Inscrite ici, hébergée ailleurs : la machine n\'est pas dans cette case'));
   if (entry.seenAt) rows.push(detailRow('Dernière annonce', ago(entry.seenAt)));
   if (entry.health) rows.push(detailRow('Santé économique', escapeHTML(HEALTH[entry.health] || entry.health)));
@@ -303,6 +311,13 @@ function renderStationDetail(entry) {
     parts.push(`<details class="detail-section charter" id="charter"><summary>Charte de l'UPlanet${entry.charterVersion ? ` (version ${escapeHTML(entry.charterVersion)})` : ''}</summary><div class="charter-text" id="charter-text">Ouvrez pour la lire.</div></details>`);
   }
 
+  // Charte de chaque UPlanet Ẑen servie ici, quand sa coopérative la laisse publique (clé annoncée par la station).
+  (entry.planes || []).forEach((p, i) => {
+    if (!p.coop) return;
+    const label = p.name ? `${p.symbol} ${p.name}` : `UPlanet ${p.fp.slice(0, 8)}`;
+    parts.push(`<details class="detail-section charter" id="plane-charter-${i}" data-coop="${p.coop}"><summary>Charte de ${escapeHTML(label)} <small>(${p.fp.slice(0, 8)})</small></summary><div class="charter-text">Ouvrez pour la lire.</div></details>`);
+  });
+
   const tech = [];
   if (entry.relay) tech.push(copyableRow('Relais Nostr', entry.relay));
   if (entry.ipfsnodeid && !entry.ipfsnodeid.startsWith('http')) tech.push(copyableRow('Identifiant de la station', entry.ipfsnodeid));
@@ -321,6 +336,15 @@ function renderStationDetail(entry) {
     const a = document.createElement('a'); a.href = DEFAULT_CHARTER_URL; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'lire la charte UPlanet';
     box.append(a);
   });
+  // Chartes des UPlanet Ẑen : signées par leur coopérative, lues sur le relai de la station qui les sert.
+  els.detailContent.querySelectorAll('details[id^="plane-charter-"]').forEach((d) => d.addEventListener('toggle', async () => {
+    const box = d.querySelector('.charter-text');
+    if (!d.open || d.dataset.loaded) return;
+    d.dataset.loaded = '1';
+    box.textContent = 'Lecture de la charte…';
+    const c = await loadCharter(d.dataset.coop, stationRelays(entry), 8000, 'uplanet-charter').catch(() => null);
+    box.textContent = c?.private ? 'Sa coopérative réserve cette charte à ses membres.' : c?.text ? c.text : c ? 'Cette UPlanet suit la charte type.' : 'Charte introuvable pour le moment : la station ne l\'a pas encore publiée.';
+  }));
 }
 
 function openDetail(parts) {
@@ -404,7 +428,7 @@ async function main() {
 
   // Frise : quand elle est ouverte, la carte n'affiche que les comptes membres à la date courante.
   const tl = { on: false, t: 0 };
-  let mode = 'people'; // 'people' (membres Ğ1) ou 'stations' (stations astroportd)
+  let mode = 'people'; // 'people' (membres Ğ1), 'stations' (stations astroportd) ou 'news' (publications des sites)
   let lastResults = [];
   const mapList = (results) => {
     const list = state.geoOnly ? results : results.filter((e) => e.lat != null);
@@ -414,7 +438,7 @@ async function main() {
   function showResults(results, note = '') {
     renderResults(results, note);
     lastResults = results;
-    if (mode === 'stations') return; // la carte montre les stations : on ne la touche pas
+    if (mode !== 'people') return; // la carte montre les stations : on ne la touche pas
     if (tl.on) mapView.syncEntries(mapList(results), { kind: 'member' });
     else mapView.setEntries(mapList(results));
   }
@@ -596,10 +620,17 @@ async function main() {
     document.querySelector('.server-list').append(label);
     return label;
   }
+  // Les UPlanet Ẑen ne sont plus listées à part : chaque station ORIGIN montre les monnaies qu'elle sert aussi (étiquette de sa
+  // balise, balises de ces UPlanet vues sur le relai ORIGIN, annuaires des coopératives connues ; même PeerID partout).
   async function discoverConstellations() {
     let groups = [];
-    try { groups = await loadConstellations(); } catch { return; }
+    const [coop] = await Promise.all([loadCoopCurrencies().catch(() => new Map()), loadConstellations().then((g) => { groups = g; }, () => {})]);
+    const extra = new Map(coop);
     for (const g of groups) {
+      if (g.swarm === ORIGIN_SWARM) continue;
+      for (const r of g.rows) extra.set(r.station, [...(extra.get(r.station) || []), { symbol: '', name: g.name || `UPlanet …${g.swarm.slice(-6)}` }]);
+    }
+    for (const g of groups.filter((x) => x.swarm === ORIGIN_SWARM)) {
       // Une UPlanet déjà servie par un serveur historique (même swarm_id) y ajoute ses stations ouvertes.
       const host = SERVERS.find((srv) => serverState.get(srv.id)?.data?.swarms?.includes(g.swarm));
       // ORIGIN dont l'annuaire ne répond pas : ses balises remplissent l'entrée ORIGIN.
@@ -608,16 +639,22 @@ async function main() {
         continue;
       }
       if (host) {
+        // Les UPlanet Ẑen lues dans les balises complètent celles de l'annuaire (un annuaire plus ancien ne les donne pas).
         const data = serverState.get(host.id).data;
-        for (const st of constellationData(g).stations) if (!data.stations.some((x) => x.id === st.id)) data.stations.push(st);
+        for (const st of constellationData(g).stations) {
+          const known = data.stations.find((x) => x.id === st.id);
+          if (known) addPlanes(known, st.planes || []);
+          else data.stations.push(st);
+        }
         continue;
       }
-      const id = `up-${g.swarm.slice(-10)}`;
-      const n = g.rows.length;
-      const srv = discovered.find((d) => d.id === id) || { id, base: '' };
-      Object.assign(srv, { label: g.name || `UPlanet …${g.swarm.slice(-6)}`, role: `${n} station${n > 1 ? 's' : ''} ouverte${n > 1 ? 's' : ''}` });
-      if (!discovered.includes(srv)) discovered.push(srv);
-      serverState.set(id, { status: 'ok', data: constellationData(g), at: Date.now() });
+    }
+    const data = serverState.get('origin')?.data;
+    for (const st of data?.stations || []) {
+      const known = extra.get(st.ipfsnodeid) || [];
+      addCurrencies(st, known.map(({ symbol, name }) => ({ symbol, name })));
+      // Annuaire d'une coopérative connue : son empreinte rattache la station à cette UPlanet (filtre, libellé).
+      addPlanes(st, known.filter((c) => /^[0-9a-f]{16}$/.test(c.fp || '')).map((c) => ({ fp: c.fp, symbol: c.symbol, name: c.name })));
     }
   }
 
@@ -634,9 +671,8 @@ async function main() {
       label.classList.toggle('is-selected', srv.id === serverId && ok);
       if (!st || st.status === 'checking') { state.textContent = 'vérification…'; state.className = 'server-state'; }
       else if (ok) { state.textContent = `${st.data.stations.length} station${st.data.stations.length > 1 ? 's' : ''}`; state.className = 'server-state ok'; }
-      else { state.textContent = srv.id === 'zen' ? 'pas encore actif' : 'indisponible'; state.className = 'server-state ko'; }
+      else { state.textContent = 'indisponible'; state.className = 'server-state ko'; }
     }
-    byId('zen-lock').hidden = serverState.get('zen')?.status !== 'ko';
   }
 
   async function probeServers(force = false) {
@@ -666,12 +702,12 @@ async function main() {
   };
   const distOf = (st) => (userPos && st.lat != null ? km(userPos, st) : null);
 
-  function renderStationList(data) {
+  function renderStationList(stations, labels) {
     els.stationsList.innerHTML = '';
-    const sorted = [...data.stations].sort((a, b) => {
+    const sorted = [...stations].sort((a, b) => {
       const da = distOf(a); const db = distOf(b);
       if (da !== null || db !== null) return (da ?? Infinity) - (db ?? Infinity);
-      return (b.online === true) - (a.online === true) || (a.p2pOnly === true) - (b.p2pOnly === true) || b.powerScore - a.powerScore;
+      return (a.silent === true) - (b.silent === true) || (b.online === true) - (a.online === true) || (a.p2pOnly === true) - (b.p2pOnly === true) || b.powerScore - a.powerScore;
     });
     for (const st of sorted) {
       const card = document.createElement('button');
@@ -679,7 +715,10 @@ async function main() {
       card.className = `result-card result-card--${kindOf(st)}`;
       const mp = st.multipassNpubs?.length || 0;
       const d = distOf(st);
-      const meta = [d !== null ? `à ${d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)} km` : '', st.city, st.tierLabel, st.open === false ? 'complète' : '', st.p2pOnly ? `maillage P2P seulement${st.seenAt ? `, vue ${ago(st.seenAt)}` : ''}` : st.online === false ? 'injoignable' : st.online ? 'en ligne' : 'vérification…', mp ? `${mp} MULTIPASS` : '', st.lat == null ? 'position inconnue' : '']
+      // UPlanet nommées par leur empreinte ; une station plus ancienne dont une UPlanet reste sans nom garde ses monnaies.
+      const named = st.planes?.length && st.planes.every((p) => p.name);
+      const money = named || !st.currencies?.length ? (st.planes || []).map((p) => labels.get(p.fp)).join(', ') : st.currencies.map((c) => (c.symbol ? `${c.symbol} ${c.name}` : c.name)).join(', ');
+      const meta = [d !== null ? `à ${d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)} km` : '', st.city, st.tierLabel, money, st.open === false ? 'complète' : '', st.silent ? `silencieuse, dernière annonce ${ago(st.seenAt)}` : st.p2pOnly ? `maillage P2P seulement${st.seenAt ? `, vue ${ago(st.seenAt)}` : ''}` : st.online === false ? 'injoignable' : st.online ? 'en ligne' : 'vérification…', mp ? `${mp} MULTIPASS` : '', st.lat == null ? 'position inconnue' : '']
         .filter(Boolean).join(' · ');
       card.innerHTML = `<span class="result-badge">♥</span><span class="result-body"><span class="result-title">${escapeHTML(st.title)}</span><span class="result-meta">${escapeHTML(meta)}</span></span>`;
       card.addEventListener('click', () => selectEntry(st));
@@ -687,17 +726,35 @@ async function main() {
     }
   }
 
-  function renderStationsView(data, { fit = false } = {}) {
+  // Filtre par UPlanet Ẑen servie (empreinte) : le sélecteur n'apparaît que si une station en sert au moins une.
+  let planeFilter = '';
+  const planeSelect = byId('stations-plane');
+  planeSelect.addEventListener('change', () => { planeFilter = planeSelect.value; const data = serverState.get(serverId)?.data; if (data) renderStationsView(data, { fit: true }); });
+  function renderPlaneFilter(labels) {
+    if (planeFilter && !labels.has(planeFilter)) planeFilter = '';
+    const options = [['', 'Toutes les UPlanet Ẑen'], ...[...labels].sort((a, b) => a[1].localeCompare(b[1], 'fr'))];
+    planeSelect.replaceChildren(...options.map(([fp, label]) => { const o = document.createElement('option'); o.value = fp; o.textContent = label; o.selected = fp === planeFilter; return o; }));
+    planeSelect.hidden = labels.size === 0;
+  }
+
+  function renderStationsView(all, { fit = false } = {}) {
+    const labels = planeLabels(all.stations);
+    renderPlaneFilter(labels);
+    const shown = servingPlane(all.stations, planeFilter);
+    const data = { ...all, stations: shown, hidden: { ...all.hidden, noPosition: planeFilter ? shown.filter((st) => st.lat == null).length : all.hidden.noPosition } };
     const entries = stationEntries(data);
     mapView.setEntries(entries);
     if (fit) mapView.fitEntries(data.stations.filter((st) => st.lat != null));
-    renderStationList(data);
+    renderStationList(data.stations, labels);
     const online = data.stations.filter((st) => st.online === true).length;
     const notes = [];
     if (data.hidden.local) notes.push(`${data.hidden.local} locale${data.hidden.local > 1 ? 's' : ''} non affichée${data.hidden.local > 1 ? 's' : ''}`);
-    const mesh = data.stations.filter((st) => st.p2pOnly).length;
+    const silent = data.stations.filter((st) => st.silent).length;
+    if (silent) notes.push(`${silent} silencieuse${silent > 1 ? 's' : ''} depuis plus de 12 h`);
+    const mesh = data.stations.filter((st) => st.p2pOnly && !st.silent).length;
     if (mesh) notes.push(`${mesh} par le maillage seulement`);
     if (data.hidden.noPosition) notes.push(`${data.hidden.noPosition} sans position`);
+    if (planeFilter) notes.unshift(`qui servent ${labels.get(planeFilter)}`);
     els.stationsStatus.textContent = `${data.stations.length} stations · ${online} en ligne${notes.length ? ` · ${notes.join(' · ')}` : ''}`;
   }
 
@@ -726,7 +783,7 @@ async function main() {
     closeDetail();
 
     // En arrière-plan : joignabilité et capacités des stations, MULTIPASS. Chaque étape rafraîchit la vue.
-    const refreshView = () => { if (token === viewToken && mode === 'stations') renderStationsView(data); };
+    const refreshView = () => { if (token === viewToken && mode !== 'people') renderStationsView(data); };
     await Promise.all(data.stations.map(async (s) => { if (s.online === null) s.online = await isReachable(s); }));
     refreshView();
     if (!data.multipassDone) {
@@ -737,46 +794,99 @@ async function main() {
     }
   }
 
+  const MODES = ['stations', 'people', 'news']; // ordre des onglets, de gauche à droite
   async function setMode(next) {
     if (next === mode) return;
     mode = next;
-    const stations = next === 'stations';
+    const people = next === 'people';
+    const news = next === 'news';
     byId('mode-people').parentElement.dataset.mode = next;
-    byId('mode-people').classList.toggle('is-active', !stations);
-    byId('mode-people').setAttribute('aria-selected', String(!stations));
-    byId('mode-stations').classList.toggle('is-active', stations);
-    byId('mode-stations').setAttribute('aria-selected', String(stations));
-    els.peopleControls.hidden = stations;
-    els.results.hidden = stations;
-    els.stationsPanel.hidden = !stations;
-    byId('play-toggle').hidden = stations;
-    byId('legend-people').hidden = stations;
-    byId('legend-stations').hidden = !stations;
-    els.subtitle.textContent = stations ? 'CoeurBox Astroport.ONE' : 'Membres Ğ1, géolocalisés';
+    for (const m of MODES) {
+      byId(`mode-${m}`).classList.toggle('is-active', m === next);
+      byId(`mode-${m}`).setAttribute('aria-selected', String(m === next));
+    }
+    els.peopleControls.hidden = !people;
+    els.results.hidden = !people;
+    els.stationsPanel.hidden = next !== 'stations';
+    byId('news-panel').hidden = !news;
+    byId('play-toggle').hidden = !people;
+    byId('legend-people').hidden = !people;
+    byId('legend-stations').hidden = people;
+    els.subtitle.textContent = people ? 'Membres Ğ1, géolocalisés' : news ? 'Sites des MULTIPASS' : 'CoeurBox Astroport.ONE';
     closeDetail();
-    if (stations) {
+    if (!people) {
+      // Les publications gardent la carte des stations : on voit d'où viennent les articles.
       player.exit();
       await probeServers();
       const ok = (id) => serverState.get(id)?.status === 'ok';
       const target = ok(serverId) ? serverId : allServers().find((s) => ok(s.id))?.id;
-      if (mode !== 'stations') return; // l'utilisateur est déjà reparti
+      if (mode !== next) return; // l'utilisateur est déjà reparti
       if (target) await showServer(target); else { renderServerStates(); els.stationsStatus.textContent = 'Aucun serveur d\'exploration joignable.'; }
+      if (news && mode === 'news') await showNews();
     } else {
       viewToken++;
       refresh();
     }
   }
 
+  // Publications : derniers articles des sites que leurs membres ont choisi de montrer, lus chez chaque station (`/api/v1/sites`).
+  let newsAt = 0;
+  async function showNews(force = false) {
+    const status = byId('news-status');
+    const list = byId('news-list');
+    if (!force && Date.now() - newsAt < 300000 && list.childElementCount) return;
+    const stations = [...new Map(allServers().flatMap((srv) => serverState.get(srv.id)?.data?.stations || []).map((st) => [st.url || st.id, st])).values()];
+    status.textContent = 'Lecture des sites…';
+    const { articles, sites, asked, answered } = await loadSites(stations);
+    newsAt = Date.now();
+    list.replaceChildren(...articles.map(newsCard));
+    if (!articles.length) {
+      const p = document.createElement('p');
+      p.className = 'news-empty';
+      p.textContent = sites.length ? 'Les membres qui montrent leur site n\'ont pas encore publié d\'article.' : 'Aucun membre ne montre encore son site sur la carte. Sur votre station : Mon blog › « Sur la carte des UPlanet ».';
+      list.replaceChildren(p);
+    }
+    status.textContent = `${articles.length} article${articles.length > 1 ? 's' : ''} · ${sites.length} site${sites.length > 1 ? 's' : ''} · ${answered}/${asked} station${asked > 1 ? 's' : ''} lue${answered > 1 ? 's' : ''}`;
+  }
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+  function newsCard(a) {
+    const card = el('a', 'news-card');
+    card.href = a.url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    const body = el('div');
+    body.append(el('h3', '', a.title));
+    if (a.summary) body.append(el('p', '', a.summary));
+    const by = el('span', 'news-by');
+    if (a.author.picture) { const img = el('img'); img.src = a.author.picture; img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); by.append(img); }
+    const when = a.published ? new Date(a.published * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    by.append(el('span', '', [a.author.name, a.author.station, when].filter(Boolean).join(' · ')));
+    body.append(by);
+    card.append(body);
+    if (a.image) { const img = el('img', 'news-thumb'); img.src = a.image; img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); card.append(img); }
+    return card;
+  }
+  byId('news-refresh').addEventListener('click', () => showNews(true));
+  byId('mode-news').addEventListener('click', () => setMode('news'));
+
   byId('mode-people').addEventListener('click', () => setMode('people'));
-  // Clavier : flèches gauche et droite passent d'un côté à l'autre du commutateur
+  // Clavier : flèches gauche et droite passent d'un onglet à l'autre du commutateur
   byId('mode-people').parentElement.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    const next = e.key === 'ArrowRight' ? 'stations' : 'people';
+    const i = MODES.indexOf(mode) + (e.key === 'ArrowRight' ? 1 : -1);
+    const next = MODES[(i + MODES.length) % MODES.length]; // Astroport.ONE, membres Ğ1, publications
     byId(`mode-${next}`).focus();
     setMode(next);
   });
   byId('mode-stations').addEventListener('click', () => setMode('stations'));
+  // Couche « Billets traçants » : les carnets de route publics (étapes lues sur le relai, position arrondie), dans les deux modes.
+  const trails = new TrailsLayer(mapView.map, { relays: originRelays() });
+  byId('trails-on').addEventListener('change', (e) => {
+    const state = byId('trails-state');
+    if (e.target.checked) trails.show((m) => { state.textContent = m; }).catch(() => { state.textContent = 'Relai injoignable'; });
+    else { trails.hide(); state.textContent = ''; }
+  });
   // Délégation : les UPlanet découvertes ajoutent leurs propres boutons au groupe.
   document.querySelector('.server-list').addEventListener('change', (e) => { if (e.target.name === 'server') showServer(e.target.value); });
   byId('stations-refresh').addEventListener('click', async () => {
@@ -793,7 +903,11 @@ async function main() {
   });
 
   els.loading.classList.add('is-hidden');
-  refresh();
+  // La carte s'ouvre sur les stations Astroport.ONE (la page est déjà dans cet état) ; `?g1` ou `#g1` ouvre les membres Ğ1.
+  // Les membres se chargent quand même en arrière-plan (sans toucher la carte des stations) : l'onglet Ğ1 est prêt sans attente.
+  const wantsG1 = /(^|[?&])g1(=|&|$)/.test(location.search.slice(1)) || location.hash === '#g1';
+  const wantsNews = /(^|[?&])news(=|&|$)/.test(location.search.slice(1)) || location.hash === '#news';
+  if (wantsG1) { mode = 'stations'; setMode('people'); } else if (wantsNews) { mode = 'stations'; setMode('news'); refresh(); } else { setMode('stations'); refresh(); }
 
   // Statut de membre actuel : déjà dans g1.json (champ member_v2, calculé au déploiement).
   // Seul un ancien fichier sans ce champ déclenche la lecture de l'indexeur Squid par le navigateur.

@@ -3,11 +3,102 @@
 
 export const SERVERS = [
   // Les stations ORIGIN : l'annuaire de `relay.qo-op.com`, complété par les balises de l'UPlanet ORIGIN lues sur le relai ORIGIN (voir `ORIGIN_SWARM`).
+  // Les UPlanet Ẑen (Âstro, caisses) ne sont plus listées à part : leurs monnaies s'affichent sur les stations ORIGIN qui les servent.
   { id: 'origin', base: 'relay.qo-op.com', label: 'ORIGIN', role: 'bac à sable ouvert',
     blurb: 'Réseau ouvert : le bac à sable pour découvrir UPlanet.' },
-  { id: 'zen', base: 'astro.astroport.one', label: 'Âstro', role: 'UPlanet Â de la coopérative',
-    blurb: 'La constellation de la coopérative : elle héberge les fichiers de ses membres et tient ses comptes en Âstro (Â). Chantier ouvert : les premières stations la rejoignent.' },
 ];
+
+// Annuaires de coopératives connues : une station qui y figure (même PeerID que dans ORIGIN) sert aussi cette monnaie. Utile tant
+// que les stations n'annoncent pas encore leurs monnaies dans leur balise ORIGIN (`uplanet:currencies`, astroportd ≥ 2.6.3).
+// `fp` : empreinte courte de l'UPlanet (étiquette `uplanet:serves`), pour que le filtre par UPlanet retienne aussi ces stations.
+export const COOP_DIRECTORIES = [{ base: 'astro.astroport.one', symbol: 'Â', name: 'Âstro', fp: 'b70bc59fa4da4991' }];
+
+// Une station qui n'a pas réémis sa balise depuis 12 heures est dite silencieuse (elle en publie une toutes les 6 heures).
+export const SILENT_AFTER = 12 * 3600;
+export const isSilent = (st, now = Date.now() / 1000) => !!st.seenAt && now - st.seenAt > SILENT_AFTER;
+
+/** « Â Âstro|☕ Café » (étiquette `uplanet:currencies`) ou [{ symbol, name }] (annuaire) → [{ symbol, name }], 8 au plus. */
+export function currenciesOf(v) {
+  const list = Array.isArray(v) ? v : typeof v === 'string' ? v.split('|').map((c) => { const i = c.trim().indexOf(' '); return i > 0 ? { symbol: c.trim().slice(0, i), name: c.trim().slice(i + 1) } : null; }) : [];
+  return list.filter((c) => c && typeof c.symbol === 'string' && typeof c.name === 'string' && c.symbol.trim() && c.name.trim())
+    .slice(0, 8).map((c) => ({ symbol: c.symbol.trim().slice(0, 8), name: c.name.trim().slice(0, 32) }));
+}
+
+/** UPlanet Ẑen servies par une station, chacune **identifiée par son empreinte courte** (16 caractères hexadécimaux, unique) :
+ * étiquette `uplanet:planes` de la balise ORIGIN (« <empreinte> <sigle> <nom>|… »), ou liste `planes` de l'annuaire
+ * ([{ fingerprint, symbol, name }]). Repli : `uplanet:serves` (empreintes seules) d'une station d'avant astroportd 3.11.0.
+ * `coops` : étiquette `uplanet:coops` (« <empreinte> <clé de la coopérative>|… »), présente pour les chartes publiques.
+ * → [{ fp, symbol, name, coop }] (vides s'ils manquent), sans doublon, 8 au plus. */
+export function planesOf(v, serves = '', coops = '') {
+  const keys = new Map(typeof coops === 'string' ? coops.split('|').map((e) => e.trim().split(/\s+/)).filter(([f, k]) => /^[0-9a-f]{16}$/.test(f || '') && /^[0-9a-f]{64}$/.test(k || '')) : []);
+  const raw = Array.isArray(v) ? v.map((p) => [p?.fingerprint ?? p?.fp, p?.symbol, p?.name, p?.coop])
+    : typeof v === 'string' && v.trim() ? v.split('|').map((e) => { const w = e.trim().split(/\s+/); return [w[0], w[1], w.slice(2).join(' ')]; }) : [];
+  if (!raw.length && typeof serves === 'string') raw.push(...serves.split('|').map((f) => [f.trim()]));
+  const out = [];
+  for (const [fp, sym, name, coop] of raw) {
+    const f = String(fp || '').toLowerCase();
+    if (!/^[0-9a-f]{16}$/.test(f) || out.some((p) => p.fp === f)) continue;
+    const s = typeof sym === 'string' ? sym.trim().slice(0, 8) : '';
+    const n = typeof name === 'string' ? name.trim().slice(0, 32) : '';
+    // Clé de la coopérative : seulement quand sa charte est publique (étiquette `uplanet:coops` ou champ `coop` de l'annuaire).
+    const k = /^[0-9a-f]{64}$/.test(coop || '') ? coop : keys.get(f) || '';
+    out.push({ fp: f, symbol: s && n ? s : '', name: s && n ? n : '', coop: k });
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+/** Station d'avant `uplanet:planes` : ses empreintes (`uplanet:serves`) et ses monnaies (`uplanet:currencies`) ne sont pas
+ * reliées. Une seule de chaque : c'est forcément la même UPlanet, on les apparie ; au-delà, rien n'est deviné. */
+export function pairOld(planes, currencies) {
+  if (planes.length === 1 && !planes[0].name && currencies.length === 1) return [{ ...planes[0], symbol: currencies[0].symbol, name: currencies[0].name }];
+  return planes;
+}
+
+/** Complète les UPlanet d'une station (même empreinte : le nom connu l'emporte sur l'absence de nom). */
+export function addPlanes(st, list) {
+  st.planes ||= [];
+  for (const p of list) {
+    const known = st.planes.find((x) => x.fp === p.fp);
+    if (!known) st.planes.push({ ...p });
+    else {
+      if (!known.name && p.name) Object.assign(known, { symbol: p.symbol, name: p.name });
+      if (!known.coop && p.coop) known.coop = p.coop;
+    }
+  }
+}
+
+/** Libellés des UPlanet Ẑen vues sur la carte : Map<empreinte, libellé>. Deux UPlanet homonymes (même sigle et même nom,
+ * empreintes différentes) reçoivent chacune le début de leur empreinte ; une UPlanet sans nom, « UPlanet <empreinte> ». */
+export function planeLabels(stations) {
+  const seen = new Map();
+  for (const st of stations || []) for (const p of st.planes || []) if (!seen.has(p.fp) || (!seen.get(p.fp).name && p.name)) seen.set(p.fp, p);
+  const base = (p) => (p.name ? `${p.symbol} ${p.name}` : `UPlanet ${p.fp.slice(0, 8)}`);
+  const count = new Map();
+  for (const p of seen.values()) count.set(base(p), (count.get(base(p)) || 0) + 1);
+  return new Map([...seen.values()].map((p) => [p.fp, count.get(base(p)) > 1 ? `${base(p)} · ${p.fp.slice(0, 6)}` : base(p)]));
+}
+
+/** Stations qui servent l'UPlanet d'empreinte `fp` (toutes si `fp` est vide). */
+export const servingPlane = (stations, fp) => (fp ? stations.filter((st) => (st.planes || []).some((p) => p.fp === fp)) : stations);
+
+/** Ajoute des monnaies à une station, sans doublon (par nom). */
+export function addCurrencies(st, list) {
+  st.currencies ||= [];
+  for (const c of list) if (!st.currencies.some((x) => x.name === c.name)) st.currencies.push(c);
+}
+
+/** Monnaies lues dans les annuaires des coopératives connues : Map<PeerID, [{ symbol, name, fp }]>. */
+export async function loadCoopCurrencies(ms = 8000) {
+  const out = new Map();
+  await Promise.all(COOP_DIRECTORIES.map(async (c) => {
+    try {
+      const d = await getJSON(directoryUrl(`https://${c.base}`), ms);
+      for (const r of d?.stations || []) if (r?.station) out.set(r.station, [...(out.get(r.station) || []), { symbol: c.symbol, name: c.name, fp: c.fp }]);
+    } catch { /* annuaire injoignable : la monnaie n'est pas montrée */ }
+  }));
+  return out;
+}
 
 // Stations astroportd : chaque station sert `GET /api/v1/stations`, l'annuaire de son UPlanet (balises 30850 : places,
 // position à ≈ 1 km, matériel, adresse d'inscription), lisible depuis toute origine. On le lit sur le domaine du serveur
@@ -53,7 +144,10 @@ export function fromDirectory(r) {
     // qu'elle vit ; ce n'est pas une station « injoignable ».
     p2pOnly: !url,
     seenAt: Number.isFinite(r.at) ? r.at : 0,
+    silent: isSilent({ seenAt: Number.isFinite(r.at) ? r.at : 0 }),
     software: typeof r.software === 'string' ? r.software.slice(0, 40) : '',
+    currencies: currenciesOf(r.currencies),
+    planes: planesOf(r.planes),
     health: typeof r.health === 'string' && r.health !== 'unknown' ? r.health.slice(0, 20) : '',
   };
 }
@@ -177,8 +271,10 @@ export async function isReachable(station, ms = 7000) {
 // aussi sa balise (kind 30850), avec le nom de son UPlanet, la version de sa charte et la clé de sa coopérative. Une
 // La carte regroupe ces balises par constellation (`swarm_id`).
 export const ORIGIN_RELAY = 'wss://relay.qo-op.com';
+/** Les deux gîtes de l'hôtel ORIGIN : leurs relais relaient l'hôtel s'il tombe (mêmes balises, mêmes carnets). */
+export const ORIGIN_GITES = ['wss://astroport.guenoel.fr', 'wss://sagittarius.astroport.one'];
 export const DEFAULT_CHARTER_URL = 'https://papiche.github.io/astroportd/CHARTE_UPLANET.html';
-const BEACON_MAX_AGE = 8 * 86400; // comme l'annuaire d'astroportd : une station muette depuis 8 jours disparaît
+const BEACON_MAX_AGE = 8 * 86400; // balises lues sur 8 jours : une station silencieuse depuis plus de 12 h reste montrée, marquée
 
 /** Balise 30850 → ligne d'annuaire (même forme que `GET /api/v1/stations`) ; null si ce n'est pas une balise de station. */
 export function beaconRow(ev) {
@@ -202,16 +298,17 @@ export function beaconRow(ev) {
     present: g['geo:present'] !== 'false', mode: g['station:mode'] || null, uplanet: g['uplanet:name'] || null, charter_version: g['charter:version'] || null, coop: g.coop || null,
     cpu_cores: parseInt(g['hw:cpu_cores'], 10) || null, ram_gb: n('hw:ram_gb'), storage_free_gb: parseInt(g['storage:free_gb'], 10) || null,
     software: g.software || null, health: g['health:status'] || 'unknown', week: g.week || null,
-    swarm: g.swarm_id, at: ev.created_at || 0,
+    swarm: g.swarm_id, at: ev.created_at || 0, currencies: currenciesOf(g['uplanet:currencies'] || ''),
+    planes: pairOld(planesOf(g['uplanet:planes'] || '', g['uplanet:serves'] || '', g['uplanet:coops'] || ''), currenciesOf(g['uplanet:currencies'] || '')),
   };
 }
 
-/** Relais ORIGIN lus : celui par défaut, plus ceux passés dans l'adresse de la carte (`?relay=wss://…`, comme le réglage
- * `ORIGIN_RELAY` d'une coopérative), 4 au plus. */
+/** Relais ORIGIN lus : l'hôtel et ses deux gîtes, plus ceux passés dans l'adresse de la carte (`?relay=wss://…`, comme le réglage
+ * `ORIGIN_RELAY` d'une coopérative), 4 au plus : les trois par défaut, donc un seul `?relay=` en plus. */
 export const originRelays = () => {
   let extra = [];
   try { extra = new URLSearchParams(location.search).getAll('relay').filter((u) => /^wss:\/\/[\w.-]+(:\d+)?\/?$/.test(u)); } catch { /* hors navigateur */ }
-  return [...new Set([ORIGIN_RELAY, ...extra])].slice(0, 4);
+  return [...new Set([ORIGIN_RELAY, ...ORIGIN_GITES, ...extra])].slice(0, 4);
 };
 
 // `swarm_id` de l'UPlanet ORIGIN : adresse ss58 du portefeuille de UPLANETNAME = 64 zéros, la même sur toutes les stations
@@ -264,14 +361,18 @@ export const stationRelays = (st) => [st.relay, /^https:\/\//.test(st.url || '')
 
 /** Charte d'une UPlanet : la configuration coopérative (kind 30800 `d=cooperative-config`) signée par sa clé `coop`, lue sur
  * le relai d'une de ses stations. { name, version, text } ; text null = charte type ; null = introuvable. */
-export async function loadCharter(coop, relays, ms = 8000) {
+/** Charte d'une UPlanet, signée par sa coopérative `coop` : configuration publiée (`cooperative-config`, UPlanet de la
+ * station), ou charte publique d'une UPlanet Ẑen qu'elle sert (`uplanet-charter`). `{ private: true }` si la coopérative l'a
+ * rendue privée ; null si introuvable. */
+export async function loadCharter(coop, relays, ms = 8000, d = 'cooperative-config') {
   if (!/^[0-9a-f]{64}$/.test(coop || '')) return null;
   for (const relay of relays) {
-    const evs = await relayQuery(relay, { kinds: [30800], authors: [coop], '#d': ['cooperative-config'], limit: 1 }, ms);
+    const evs = await relayQuery(relay, { kinds: [30800], authors: [coop], '#d': [d], limit: 1 }, ms);
     const ev = evs.filter((e) => e.pubkey === coop).sort((a, b) => b.created_at - a.created_at)[0];
     if (!ev) continue;
     let c = {};
     try { c = JSON.parse(ev.content); } catch { continue; }
+    if (c?.private === true) return { private: true };
     const text = typeof c.CHARTER_TEXT === 'string' && c.CHARTER_TEXT.trim() ? c.CHARTER_TEXT.slice(0, 6000) : null;
     return { name: typeof c.UPLANET_NAME === 'string' ? c.UPLANET_NAME.slice(0, 48) : null, version: typeof c.CHARTER_VERSION === 'string' ? c.CHARTER_VERSION.slice(0, 12) : '1.0', text };
   }
